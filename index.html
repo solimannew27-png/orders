@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أوردرات فرست بلاست</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#c8102e">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAB20lEQVR42u3bQRUAIAhEQSKQxP4RbIUdvLmO7yeAOWLtXtJ1ZQQCSAAJIAEkASSABJAAkgASQAJIAEkACSABJIAkgASQABJAAkgCSAAJIAEkASSABJAAkgASQAJIAEkACSABJIAEkBQPaD57AAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAvbUYgAACCCABBBBAAAEEEEAACSCAAAIIIIAAAkgACSCAAAIIIIAAAkgAAQQQQAABBBBAAsiRPEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQSQj4UCSAABBBBAAAEkgAQQQAABBBBAAAEkgAACCCCAAAIIIAEEEEAAAQQQQAAJIIAAAggggAACSAAJIIAAAggggAACSAABBBBAAAEEEEACCCCAAAIIIIAAEkAAAQQQQAABBJAAEkAAAQQQQAABBJDyAQkgASQBJIAEkACSABJAAkgACSAJIAEkgASQBJAAEkACSAJIAAkgASQBJIAEkAASQBJAAkgACSAJIAEkgASQBJAAEkAK6wAirbtYVcZp3wAAAABJRU5ErkJggg==">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f5f5f5;color:#222}
+[hidden]{display:none!important}
+header{background:#c8102e;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:19px}h2{margin:0 0 12px;font-size:17px}
+header .u{display:flex;gap:10px;align-items:center;font-size:13px}header button{margin:0;background:#fff3;padding:5px 12px}
+main{max-width:1100px;margin:14px auto;padding:0 10px}
+form,section,.box{background:#fff;border-radius:8px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px #0002}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:13px;gap:4px}
+input,select{padding:9px;border:1px solid #ccc;border-radius:5px;font:inherit;max-width:100%;box-sizing:border-box}
+button{background:#c8102e;color:#fff;border:0;border-radius:5px;padding:9px 18px;font:inherit;cursor:pointer;margin-top:10px}
+button:disabled{opacity:.5}button.s{padding:3px 9px;margin:0;background:#888}
+.login{max-width:340px;margin:60px auto}.err{color:#c8102e;font-size:13px;min-height:18px}.ok{color:#0a7a3d;font-size:14px;min-height:18px}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.tabs button{margin:0;background:#888}.tabs button.on{background:#c8102e}
+.bar{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}.bar input{flex:1;min-width:150px}.bar button{margin:0}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}th{background:#fafafa}
+small{color:#666}
+</style></head><body>
+<header><h1>أوردرات فرست بلاست</h1><div class="u" id="hu" hidden><span id="who"></span><span id="count"></span><button id="pw">كلمة السر</button><button id="out">خروج</button></div></header>
+<main id="boot"><div class="box">جاري التحميل...</div></main>
+<main id="login" class="login" hidden><form id="lf"><h2>تسجيل الدخول</h2>
+<label>اسم المستخدم<input name="username" autocomplete="username" required autocapitalize="none"></label>
+<label>كلمة السر<input name="password" type="password" autocomplete="current-password" required></label>
+<div class="err" id="le"></div><button id="lb">دخول</button></form></main>
+<main id="app" hidden>
+<div class="tabs"><button class="on" data-t="po">الأوردرات</button><button data-t="pp">المنتجات</button><button data-t="pu" id="tu" hidden>المستخدمين</button></div>
+<div id="po">
+<form id="f"><h2>أوردر جديد</h2><div class="grid">
+<label>العميل<input name="customer" required autocomplete="off"></label>
+<label>الكود<input name="code" id="code" required autocomplete="off" autocapitalize="none"></label>
+<label>البيان (تلقائي)<input id="desc" readonly></label>
+<label>الكمية<input name="qty" type="number" min="0" step="any" required inputmode="decimal"></label>
+<label>السعر<input name="price" type="number" min="0" step="0.01" required inputmode="decimal"></label>
+<label>كاش / آجل<select name="pay"><option>كاش</option><option>آجل</option></select></label>
+<label>طول الشاليمو (اختياري)<input name="len" autocomplete="off"></label>
+<label>لون النوزل (اختياري)<input name="noz" autocomplete="off"></label>
+<label>لون الأوفر كاب (اختياري)<input name="cap" autocomplete="off"></label></div>
+<div class="err" id="fe"></div><div class="ok" id="fo"></div><button id="fb">حفظ الأوردر</button> <button id="fc" type="button" class="s" hidden>إلغاء التعديل</button></form>
+<section><div class="bar"><input id="q" placeholder="بحث بالعميل أو الكود أو البيان أو الرقم"><button id="rf" type="button" class="g">تحديث</button><button id="csv" type="button">تصدير CSV</button></div>
+<div class="wrap"><table><thead><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>الكود</th><th>البيان</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>كاش/آجل</th><th>الشاليمو</th><th>النوزل</th><th>الأوفر كاب</th><th>اتسجل بواسطة</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>بيعرض آخر 300 أوردر من الشيت. الأوردر بيتسجل في أول صف مرقّم فاضي في شيت الأوردرات.</small></section></div>
+<div id="pp" hidden><section><h2>المنتجات</h2><small>القائمة من Sheet2 في الشيت. عشان تضيف أو تعدّل منتج، عدّله في الشيت وبعدين اضغط تحديث.</small>
+<div class="bar" style="margin-top:10px"><input id="pq" placeholder="بحث في المنتجات"><button id="prf" type="button" class="g">تحديث</button><span id="pc"></span></div>
+<div class="wrap"><table><thead><tr><th>الكود</th><th>البيان</th></tr></thead><tbody id="prows"></tbody></table></div></section></div>
+<div id="pu" hidden><form id="uf"><h2>مستخدم جديد</h2><div class="grid">
+<label>اسم المستخدم (إنجليزي)<input name="username" required autocomplete="off"></label>
+<label>كلمة السر (6 حروف أو أكتر)<input name="password" type="password" required autocomplete="new-password"></label>
+<label>الصلاحية<select name="role"><option value="user">مستخدم</option><option value="admin">أدمن</option></select></label>
+<label>حرف المبيعات (SALES)<select name="sales"><option value="">بدون</option><option value="A">A</option><option value="E">E</option><option value="R">R - ريم</option><option value="S">S - سليمان</option><option value="Y">Y - آية</option></select></label></div>
+<div class="err" id="ue"></div><button>إضافة</button></form>
+<section><div class="wrap"><table><thead><tr><th>المستخدم</th><th>الصلاحية</th><th>المبيعات</th><th>الحالة</th><th></th></tr></thead><tbody id="urows"></tbody></table></div></section></div>
+</main>
+<script type="module">
+import {API_URL} from './config.js';
+/*BACKEND_START*/
+const mem={};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){}delete mem[k]}};
+const K='fp_token';
+async function call(action,data={}){
+ let r,t;
+ try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:store.get(K),...data})});t=await r.text()}
+ catch(e){throw {code:'network'}}
+ let j;try{j=JSON.parse(t)}catch(e){throw {code:'network'}}
+ if(j.error){if(j.error==='login required')store.del(K);throw {code:'server',message:j.error}}
+ return j}
+const backend={
+ async me(){if(!store.get(K))return null;try{return await call('me')}catch(e){if(e.code==='network')throw e;return null}},
+ async login(username,password){const j=await call('login',{username,password});store.set(K,j.token);return {username:j.username,role:j.role}},
+ async logout(){store.del(K)},
+ changePassword:(old,nw)=>call('changePassword',{old,new:nw}),
+ async products(){return (await call('products')).products},
+ async orders(){return (await call('orders')).orders},
+ addOrder:o=>call('addOrder',o),
+ editOrder:o=>call('editOrder',o),
+ async users(){return (await call('users')).users},
+ createUser:(u)=>call('addUser',u),
+ updateUser:(username,patch)=>call('updateUser',{username,...patch}),
+ resetPassword:(username,password)=>call('resetPassword',{username,password}),
+ deleteUser:username=>call('deleteUser',{username})
+};
+/*BACKEND_END*/
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const show=id=>{for(const x of ['boot','login','app'])$(x).hidden=x!==id;$('hu').hidden=id!=='app'};
+const msg=e=>e&&e.code==='network'?'مفيش اتصال بالإنترنت أو السيرفر مش بيرد، جرّب تاني':(e&&e.message)||'حصل خطأ';
+let editing=null,me=null,products=[],orders=[],users=[],timer=null;
+const findP=c=>products.find(p=>p.code.toUpperCase()===String(c).trim().toUpperCase());
+async function loadProducts(force){const c=store.get('fp_products');
+ if(!force&&c){try{const o=JSON.parse(c);if(Date.now()-o.t<600000){products=o.p;renderProducts();return}}catch(e){}}
+ products=await backend.products();store.set('fp_products',JSON.stringify({t:Date.now(),p:products}));renderProducts();updateDesc()}
+async function loadOrders(){try{orders=await backend.orders();render()}catch(e){if(!me||!store.get(K))toLogin()}}
+async function loadUsers(){try{users=await backend.users();renderUsers()}catch(e){}}
+function toLogin(){me=null;clearInterval(timer);$('boot').hidden=true;show('login')}
+async function enter(u){me=u;$('who').textContent=u.username;$('tu').hidden=u.role!=='admin';show('app');
+ await Promise.all([loadProducts(false).catch(()=>{}),loadOrders()]);if(u.role==='admin')loadUsers();
+ clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)loadOrders()},45000)}
+(async()=>{try{const u=await backend.me();u?enter(u):toLogin()}catch(e){$('boot').innerHTML='<div class="box err">'+esc(msg(e))+' <button onclick="location.reload()">إعادة المحاولة</button></div>'}})();
+$('lf').onsubmit=async e=>{e.preventDefault();$('le').textContent='';$('lb').disabled=true;const b=Object.fromEntries(new FormData(e.target));
+ try{enter(await backend.login(b.username.trim().toLowerCase(),b.password))}catch(x){$('le').textContent=msg(x)}finally{$('lb').disabled=false}};
+$('out').onclick=async()=>{await backend.logout();toLogin()};
+$('pw').onclick=async()=>{const o=prompt('كلمة السر الحالية'),n=o&&prompt('كلمة السر الجديدة (6 حروف أو أكتر)');
+ if(n)try{await backend.changePassword(o,n);alert('اتغيرت')}catch(x){alert(msg(x))}};
+const f=$('f');
+function endEdit(){editing=null;f.reset();$('desc').value='';$('fb').textContent='حفظ الأوردر';$('fc').hidden=true}
+$('fc').onclick=()=>{endEdit();$('fe').textContent=$('fo').textContent=''};
+function startEdit(on){const o=orders.find(x=>String(x.on)===String(on));if(!o)return;editing=o.on;
+ f.customer.value=o.customer;f.code.value=o.code;updateDesc();f.qty.value=o.qty;f.price.value=o.price;f.pay.value=o.cash?'كاش':'آجل';
+ f.len.value=o.len||'';f.noz.value=o.noz||'';f.cap.value=o.cap||'';
+ $('fb').textContent='حفظ التعديل (أوردر '+o.on+')';$('fc').hidden=false;$('fe').textContent=$('fo').textContent='';scrollTo(0,0)}
+$('rows').onclick=e=>{const on=e.target.dataset.ed;if(on)startEdit(on)};
+function updateDesc(){const c=$('code').value,p=findP(c);$('desc').value=p?p.name:(c.trim()?'كود غير موجود':'')}
+$('code').oninput=updateDesc;
+f.onsubmit=async e=>{e.preventDefault();$('fe').textContent=$('fo').textContent='';const b=Object.fromEntries(new FormData(f)),p=findP(b.code),qty=+b.qty,price=+b.price;
+ if(!p){$('fe').textContent='الكود مش موجود في قائمة المنتجات';return}
+ if(!b.customer.trim()||!(qty>0)||!(price>=0)){$('fe').textContent='بيانات ناقصة';return}
+ $('fb').disabled=true;$('fo').textContent='جاري الحفظ...';
+ try{const o={customer:b.customer.trim(),code:p.code,qty,price,cash:b.pay==='كاش',len:b.len.trim(),noz:b.noz.trim(),cap:b.cap.trim()};
+  if(editing){o.on=editing;const r=await backend.editOrder(o);endEdit();$('fo').textContent='اتعدّل أوردر '+r.on}
+  else{const r=await backend.addOrder(o);f.reset();$('desc').value='';$('fo').textContent='اتسجل برقم '+r.on}
+  await loadOrders()}
+ catch(x){$('fo').textContent='';$('fe').textContent=msg(x);if(!store.get(K))toLogin()}finally{$('fb').disabled=false}};
+function render(){const t=$('q').value.trim().toUpperCase();
+ $('rows').innerHTML=orders.filter(o=>!t||[o.on,o.customer,o.code,o.desc].join(' ').toUpperCase().includes(t)).map(o=>`<tr><td>${esc(o.on)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.code)}</td><td>${esc(o.desc)}</td><td>${fmt(o.qty)}</td><td>${fmt(o.price)}</td><td>${fmt(o.total)}</td><td>${o.cash?'كاش':'آجل'}</td><td>${esc(o.len)}</td><td>${esc(o.noz)}</td><td>${esc(o.cap)}</td><td>${esc(o.enteredBy)}</td><td>${me&&me.role==='admin'?`<button class="s" data-ed="${esc(o.on)}">تعديل</button>`:''}</td></tr>`).join('');
+ $('count').textContent=orders.length+' أوردر'}
+$('q').oninput=render;$('rf').onclick=loadOrders;
+$('csv').onclick=()=>{const h=['on','date','customer','code','desc','qty','price','total','cash','len','noz','cap','enteredBy'];
+ const q=v=>'"'+String(v??'').replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';
+ const c=[h.join(',')].concat(orders.map(o=>h.map(k=>q(k==='cash'?(o.cash?'كاش':'آجل'):o[k])).join(','))).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download='orders.csv';a.click()};
+function renderProducts(){const t=$('pq').value.trim().toUpperCase();const l=products.filter(p=>!t||(p.code+' '+p.name).toUpperCase().includes(t));
+ $('pc').textContent=products.length+' منتج';$('prows').innerHTML=l.slice(0,200).map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td></tr>`).join('')}
+$('pq').oninput=renderProducts;$('prf').onclick=()=>loadProducts(true).catch(x=>alert(msg(x)));
+function renderUsers(){$('urows').innerHTML=users.sort((a,b)=>a.username.localeCompare(b.username)).map(u=>`<tr><td>${esc(u.username)}</td><td>${u.role==='admin'?'أدمن':'مستخدم'}</td><td>${esc(({R:'R - ريم',S:'S - سليمان',Y:'Y - آية'})[u.sales]||u.sales)}</td><td>${u.disabled?'متعطّل':'شغّال'}</td><td>${u.username===me.username?'':`<button class="s" data-tg="${esc(u.username)}">${u.disabled?'تفعيل':'تعطيل'}</button> <button class="s" data-rl="${esc(u.username)}">${u.role==='admin'?'خليه مستخدم':'خليه أدمن'}</button> <button class="s" data-rp="${esc(u.username)}">كلمة سر جديدة</button> <button class="s" data-du="${esc(u.username)}">حذف</button>`}</td></tr>`).join('')}
+$('uf').onsubmit=async e=>{e.preventDefault();$('ue').textContent='';const b=Object.fromEntries(new FormData(e.target));b.username=b.username.trim().toLowerCase();
+ if(!/^[a-z0-9._-]{3,30}$/.test(b.username)||b.password.length<6){$('ue').textContent='الاسم إنجليزي (3 حروف أو أكتر) وكلمة السر 6 حروف أو أكتر';return}
+ try{await backend.createUser(b);e.target.reset();loadUsers()}catch(x){$('ue').textContent=msg(x)}};
+$('urows').onclick=async e=>{const d=e.target.dataset,n=d.tg||d.rl||d.rp||d.du,u=users.find(x=>x.username===n);if(!u)return;
+ try{if(d.tg)await backend.updateUser(n,{disabled:!u.disabled});
+  if(d.rl)await backend.updateUser(n,{role:u.role==='admin'?'user':'admin'});
+  if(d.rp){const p=prompt('كلمة السر الجديدة لـ '+n+' (6 حروف أو أكتر)');if(!p)return;await backend.resetPassword(n,p);alert('اتغيرت')}
+  if(d.du&&confirm('تمسح المستخدم؟ أوردراته القديمة هتفضل في الشيت.'))await backend.deleteUser(n);
+  loadUsers()}catch(x){alert(msg(x))}};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const id of ['po','pp','pu'])$(id).hidden=id!==b.dataset.t});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
