@@ -20,6 +20,11 @@ button{background:#c8102e;color:#fff;border:0;border-radius:5px;padding:9px 18px
 button:disabled{opacity:.5}button.s{padding:3px 9px;margin:0;background:#888}
 .login{max-width:340px;margin:60px auto}.err{color:#c8102e;font-size:13px;min-height:18px}.ok{color:#0a7a3d;font-size:14px;min-height:18px}
 .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.tabs button{margin:0;background:#888}.tabs button.on{background:#c8102e}
+.rf{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.rf button{margin:0;background:#888;padding:6px 12px;font-size:15px}.rf button.on{background:#c8102e}.rf b{font-weight:700}
+.rmsg{margin:6px 0;font-weight:700;color:#0a7d32}
+.reqst{margin:2px 0 8px;font-weight:700;font-size:14px}.reqst.approved{color:#0a7d32}.reqst.rejected{color:#c8102e}
+.drift{margin:8px 0 0;padding:6px 10px;background:#fff4e5;border-right:4px solid #e08a00;font-size:14px}
+.empty{padding:14px;color:#777}
 .bar{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}.bar input{flex:1;min-width:150px}.bar button{margin:0}
 .wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}th{background:#fafafa}
@@ -83,8 +88,10 @@ small{color:#666}
 <label>حرف المبيعات (SALES)<select name="sales" id="salesSel"><option value="">بدون</option><option value="Y">Y - آية</option><option value="R">R - ريم</option><option value="S">S - سليمان</option><option value="N">N - ناجي</option><option value="A">A</option><option value="E">E</option><option value="__other">حرف تاني…</option></select></label><label id="salesOtherBox" hidden>الحرف (A-Z)<input name="salesOther" id="salesOther" maxlength="1" placeholder="A" style="text-transform:uppercase" autocomplete="off"></label></div>
 <div class="err" id="ue"></div><button>إضافة</button></form>
 <section><div class="wrap"><table><thead><tr><th>المستخدم</th><th>الصلاحية</th><th>المبيعات</th><th>الحالة</th><th></th></tr></thead><tbody id="urows"></tbody></table></div></section></div>
-<div id="pe" hidden><section><h2>طلبات التعديل</h2><small>كل طلب بيوريك الخانة اللي المستخدم عايز يغيّرها: قبل ← بعد. الموافقة بتطبّق التعديل على الأوردر في الشيت، والرفض بيسيبه زي ما هو.</small>
+<div id="pe" hidden><section><h2>طلبات التعديل</h2><small>كل طلب بيوريك الخانة اللي المستخدم عايز يغيّرها: قبل ← بعد. الموافقة بتطبّق التعديل على الأوردر في الشيت، والرفض بيسيبه زي ما هو. والطلبات اللي اتعالجت بتفضل موجودة تحت في الموافق عليها والمرفوضة.</small>
 <div class="bar" style="margin-top:10px"><button id="ref" type="button" class="g">تحديث</button><span id="rec"></span></div>
+<div class="rf" id="rfl"><button type="button" data-f="pending" class="on">المفتوح <b>0</b></button><button type="button" data-f="approved">الموافق عليها <b>0</b></button><button type="button" data-f="rejected">المرفوضة <b>0</b></button><button type="button" data-f="all">الكل <b>0</b></button></div>
+<div class="rmsg" id="rmsg"></div>
 <div id="rerows"></div></section></div>
 <div id="pt" hidden><section><h2>التقارير</h2>
 <div class="bar" style="margin-top:10px;align-items:flex-end"><label>من<input type="date" id="rfrom"></label><label>إلى<input type="date" id="rto"></label><button id="rgo" type="button" class="g">عرض</button><span id="rmeta"></span></div>
@@ -118,7 +125,7 @@ const backend={
  resetPassword:(username,password)=>call('resetPassword',{username,password}),
  deleteUser:username=>call('deleteUser',{username}),
  requestEdit:(on,values)=>call('requestEdit',Object.assign({on:on},values)),
- editRequests:()=>call('editRequests'),
+ editRequests:(status)=>call('editRequests',{status:status||'pending'}),
  resolveRequest:(row,decision,note)=>call('resolveRequest',{row,decision,note}),
  report:(from,to)=>call('report',{from,to})
 };
@@ -128,7 +135,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const show=id=>{for(const x of ['boot','login','app'])$(x).hidden=x!==id;$('hu').hidden=id!=='app'};
 const msg=e=>e&&e.code==='network'?'مفيش اتصال بالإنترنت أو السيرفر مش بيرد، جرّب تاني':(e&&e.message)||'حصل خطأ';
-let editing=null,reqMode=null,me=null,products=[],orders=[],users=[],requests=[],timer=null;
+let editing=null,reqMode=null,me=null,products=[],orders=[],users=[],requests=[],reqFilter='pending',reqCounts={},timer=null;
 const findP=c=>products.find(p=>p.code.toUpperCase()===String(c).trim().toUpperCase());
 async function loadProducts(force){const c=store.get('fp_products');
  if(!force&&c){try{const o=JSON.parse(c);if(Date.now()-o.t<600000){products=o.p;renderProducts();return}}catch(e){}}
@@ -203,18 +210,28 @@ $('urows').onclick=async e=>{const d=e.target.dataset,n=d.tg||d.rl||d.rp||d.du||
 // ---------- طلبات التعديل
 const REQ_LABELS={customer:'العميل',code:'الكود',qty:'الكمية',price:'السعر',cash:'كاش/آجل',len:'طول الشاليمو',noz:'لون النوزل',cap:'لون الأوفر كاب'};
 function reqVal(k,v){if(k==='cash')return (v===true||v==='true')?'كاش':'آجل';const t=String(v===null||v===undefined?'':v);return t===''?'—':esc(t)}
-function renderRequests(){$('rec').textContent=requests.length+' طلب مفتوح';
- $('rerows').innerHTML=requests.map(q=>{const ch=q.changes||{};
+const REQ_ST={pending:'مفتوح',approved:'تمت الموافقة',rejected:'مرفوض'};
+function renderFilters(){const c=reqCounts||{};
+ document.querySelectorAll('#rfl button').forEach(b=>{const f=b.dataset.f;
+  const n=f==='all'?((c.pending||0)+(c.approved||0)+(c.rejected||0)):(c[f]||0);
+  b.classList.toggle('on',f===reqFilter);b.querySelector('b').textContent=n})}
+function renderRequests(){const c=reqCounts||{};
+ $('rec').textContent=(c.pending||0)?((c.pending||0)+' طلب مفتوح'):'مفيش طلبات مفتوحة';
+ $('rerows').innerHTML=requests.length?requests.map(q=>{const ch=q.changes||{},st=q.status||'pending';
   const rows=Object.keys(ch).map(k=>`<tr><th style="width:40%">${REQ_LABELS[k]||k}</th><td>${reqVal(k,ch[k].old)}</td><td><b>${reqVal(k,ch[k].new)}</b></td></tr>`).join('');
-  return `<div class="req"><div class="reqh">أوردر ${esc(q.on)} · طلب من ${esc(q.by)} · ${esc(q.date)}</div>
-   <div class="wrap"><table><thead><tr><th>الخانة</th><th>قبل</th><th>بعد</th></tr></thead><tbody>${rows||`<tr><td colspan="3">${esc(q.summary||'')}</td></tr>`}</tbody></table></div>
-   <div class="reqa"><button data-ok="${q.row}">موافقة</button> <button data-no="${q.row}" class="s">رفض</button></div></div>`}).join('')}
-async function loadRequests(){try{const r=await backend.editRequests();requests=r.requests||[];renderRequests()}catch(x){$('rec').textContent=msg(x)}}
-$('ref').onclick=loadRequests;
-$('rerows').onclick=async e=>{const t=e.target,d=t.dataset;
- if(d.ok){t.disabled=true;try{await backend.resolveRequest(Number(d.ok),'approve');await loadRequests();await loadOrders()}catch(x){alert(msg(x));t.disabled=false}return}
+  const meta=st==='pending'?'':`<div class="reqst ${st}">${REQ_ST[st]||st}${q.resolvedBy?' · '+esc(q.resolvedBy):''}${q.resolvedAt?' · '+esc(q.resolvedAt):''}${q.note?' · السبب: '+esc(q.note):''}</div>`;
+  const drift=(q.drift&&Object.keys(q.drift).length)?`<div class="drift">الأوردر اتغيّر بعد الطلب: ${Object.keys(q.drift).map(k=>(REQ_LABELS[k]||k)+' بقت '+reqVal(k,q.drift[k])).join(' · ')}</div>`:'';
+  const acts=st==='pending'?`<div class="reqa"><button data-ok="${q.row}">موافقة</button> <button data-no="${q.row}" class="s">رفض</button></div>`:'';
+  return `<div class="req"><div class="reqh">أوردر ${esc(q.on)} · طلب من ${esc(q.by)} · ${esc(q.date)}</div>${meta}
+   <div class="wrap"><table><thead><tr><th>الخانة</th><th>قبل</th><th>بعد</th></tr></thead><tbody>${rows||`<tr><td colspan="3">${esc(q.summary||'')}</td></tr>`}</tbody></table></div>${drift}${acts}</div>`}).join(''):'<div class="empty">مفيش طلبات في القسم ده.</div>';
+ renderFilters()}
+async function loadRequests(){try{const r=await backend.editRequests(reqFilter);requests=r.requests||[];reqCounts=r.counts||{};renderRequests()}catch(x){$('rec').textContent=msg(x)}}
+$('ref').onclick=()=>loadRequests();
+$('rfl').onclick=e=>{const b=e.target.closest('button');if(!b)return;reqFilter=b.dataset.f;$('rmsg').textContent='';loadRequests()};
+$('rerows').onclick=async e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.ok){t.disabled=true;try{await backend.resolveRequest(Number(d.ok),'approve');$('rmsg').textContent='تمت الموافقة وتطبيق التعديل على الأوردر.';await loadRequests();await loadOrders()}catch(x){alert(msg(x));t.disabled=false}return}
  if(d.no){const why=prompt('سبب الرفض (اختياري)');if(why===null)return;t.disabled=true;
-  try{await backend.resolveRequest(Number(d.no),'reject',why||'');await loadRequests()}catch(x){alert(msg(x));t.disabled=false}}};
+  try{await backend.resolveRequest(Number(d.no),'reject',why||'');$('rmsg').textContent='تم رفض الطلب، والأوردر زي ما هو.';await loadRequests()}catch(x){alert(msg(x));t.disabled=false}}};
 // ---------- التقارير
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function M(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})}
@@ -232,7 +249,7 @@ async function runReport(){$('rgo').disabled=true;$('rmeta').textContent='جار
  try{renderReport(await backend.report($('rfrom').value,$('rto').value));$('rmeta').textContent=''}catch(x){$('rmeta').textContent=msg(x)}finally{$('rgo').disabled=false}}
 $('rgo').onclick=runReport;
 function openReports(){if(!$('rfrom').value){const d=new Date();$('rfrom').value=ymd(new Date(d.getFullYear(),d.getMonth(),1));$('rto').value=ymd(d);runReport()}}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const id of ['po','pp','pu','pe','pt'])$(id).hidden=id!==b.dataset.t;if(b.dataset.t==='pe')loadRequests();if(b.dataset.t==='pt')openReports()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const id of ['po','pp','pu','pe','pt'])$(id).hidden=id!==b.dataset.t;if(b.dataset.t==='pe'){reqFilter='pending';$('rmsg').textContent='';loadRequests()}if(b.dataset.t==='pt')openReports()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
