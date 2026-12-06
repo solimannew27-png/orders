@@ -24,6 +24,11 @@ button:disabled{opacity:.5}button.s{padding:3px 9px;margin:0;background:#888}
 .wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:7px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}th{background:#fafafa}
 small{color:#666}
+.modal{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.mbox{background:#fff;border-radius:8px;padding:14px;max-width:420px;width:100%;box-shadow:0 8px 24px #0004}
+.mbox textarea{width:100%;font-family:inherit;font-size:14px;padding:9px;border:1px solid #ccc;border-radius:5px;box-sizing:border-box;min-height:90px}
+.kpi{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end}
+.kpi>div{font-size:13px;color:#666}.kpi b{display:block;font-size:18px;color:#222}.kpi b.big{font-size:28px;color:#c8102e}
 </style></head><body>
 <header><h1>أوردرات فرست بلاست</h1><div class="u" id="hu" hidden><span id="who"></span><span id="count"></span><button id="pw">كلمة السر</button><button id="out">خروج</button></div></header>
 <main id="boot"><div class="box">جاري التحميل...</div></main>
@@ -32,7 +37,7 @@ small{color:#666}
 <label>كلمة السر<input name="password" type="password" autocomplete="current-password" required></label>
 <div class="err" id="le"></div><button id="lb">دخول</button></form></main>
 <main id="app" hidden>
-<div class="tabs"><button class="on" data-t="po">الأوردرات</button><button data-t="pp">المنتجات</button><button data-t="pu" id="tu" hidden>المستخدمين</button></div>
+<div class="tabs"><button class="on" data-t="po">الأوردرات</button><button data-t="pp">المنتجات</button><button data-t="pu" id="tu" hidden>المستخدمين</button><button data-t="pe" id="te" hidden>طلبات التعديل</button><button data-t="pt" id="tt" hidden>التقارير</button></div>
 <div id="po">
 <form id="f"><h2>أوردر جديد</h2><div class="grid">
 <label>العميل<input name="customer" required autocomplete="off"></label>
@@ -40,8 +45,8 @@ small{color:#666}
 <label>البيان (تلقائي)<input id="desc" readonly></label>
 <label>الكمية<input name="qty" type="number" min="0" step="any" required inputmode="decimal"></label>
 <label>السعر<input name="price" type="number" min="0" step="0.01" required inputmode="decimal"></label>
-<label>كاش / آجل<select name="pay"><option>كاش</option><option>آجل</option></select></label>
-<label>طول الشاليمو (اختياري)<input name="len" autocomplete="off"></label>
+<label>كاش / آجل<select name="pay" required><option value="" disabled selected>اختر</option><option>كاش</option><option>آجل</option></select></label>
+<label>طول الشاليمو<input name="len" required autocomplete="off"></label>
 <label>لون النوزل (اختياري)<input name="noz" autocomplete="off"></label>
 <label>لون الأوفر كاب (اختياري)<input name="cap" autocomplete="off"></label></div>
 <div class="err" id="fe"></div><div class="ok" id="fo"></div><button id="fb">حفظ الأوردر</button> <button id="fc" type="button" class="s" hidden>إلغاء التعديل</button></form>
@@ -58,6 +63,16 @@ small{color:#666}
 <label>حرف المبيعات (SALES)<select name="sales"><option value="">بدون</option><option value="A">A</option><option value="E">E</option><option value="R">R - ريم</option><option value="S">S - سليمان</option><option value="Y">Y - آية</option></select></label></div>
 <div class="err" id="ue"></div><button>إضافة</button></form>
 <section><div class="wrap"><table><thead><tr><th>المستخدم</th><th>الصلاحية</th><th>المبيعات</th><th>الحالة</th><th></th></tr></thead><tbody id="urows"></tbody></table></div></section></div>
+<div id="pe" hidden><section><h2>طلبات التعديل</h2><small>الطلبات المفتوحة من المستخدمين، الأحدث الأول. اضغط "تم" بعد ما تعمل التعديل.</small>
+<div class="bar" style="margin-top:10px"><button id="ref" type="button" class="g">تحديث</button><span id="rec"></span></div>
+<div class="wrap"><table><thead><tr><th>رقم الأوردر</th><th>مين طلب</th><th>التاريخ</th><th>الطلب</th><th></th></tr></thead><tbody id="rerows"></tbody></table></div></section></div>
+<div id="pt" hidden><section><h2>التقارير</h2>
+<div class="bar" style="margin-top:10px;align-items:flex-end"><label>من<input type="date" id="rfrom"></label><label>إلى<input type="date" id="rto"></label><button id="rgo" type="button" class="g">عرض</button><span id="rmeta"></span></div>
+<div id="rout"></div></section></div>
+<div id="rqm" class="modal" hidden><div class="mbox"><h2>طلب تعديل</h2><div id="rqon" style="font-size:13px;color:#666;margin-bottom:6px"></div>
+<textarea id="rqt" placeholder="اكتب التعديل المطلوب على الأوردر ده"></textarea>
+<div class="err" id="rqe"></div><div class="ok" id="rqo"></div>
+<button id="rqs" type="button">إرسال الطلب</button> <button id="rqc" type="button" class="s">إلغاء</button></div></div>
 </main>
 <script type="module">
 import {API_URL} from './config.js';
@@ -85,7 +100,11 @@ const backend={
  createUser:(u)=>call('addUser',u),
  updateUser:(username,patch)=>call('updateUser',{username,...patch}),
  resetPassword:(username,password)=>call('resetPassword',{username,password}),
- deleteUser:username=>call('deleteUser',{username})
+ deleteUser:username=>call('deleteUser',{username}),
+ requestEdit:(on,text)=>call('requestEdit',{on,text}),
+ editRequests:()=>call('editRequests'),
+ resolveRequest:(row,note)=>call('resolveRequest',{row,note}),
+ report:(from,to)=>call('report',{from,to})
 };
 /*BACKEND_END*/
 const $=id=>document.getElementById(id);
@@ -93,7 +112,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const show=id=>{for(const x of ['boot','login','app'])$(x).hidden=x!==id;$('hu').hidden=id!=='app'};
 const msg=e=>e&&e.code==='network'?'مفيش اتصال بالإنترنت أو السيرفر مش بيرد، جرّب تاني':(e&&e.message)||'حصل خطأ';
-let editing=null,me=null,products=[],orders=[],users=[],timer=null;
+let editing=null,me=null,products=[],orders=[],users=[],requests=[],rqOn=null,timer=null;
 const findP=c=>products.find(p=>p.code.toUpperCase()===String(c).trim().toUpperCase());
 async function loadProducts(force){const c=store.get('fp_products');
  if(!force&&c){try{const o=JSON.parse(c);if(Date.now()-o.t<600000){products=o.p;renderProducts();return}}catch(e){}}
@@ -101,7 +120,7 @@ async function loadProducts(force){const c=store.get('fp_products');
 async function loadOrders(){try{orders=await backend.orders();render()}catch(e){if(!me||!store.get(K))toLogin()}}
 async function loadUsers(){try{users=await backend.users();renderUsers()}catch(e){}}
 function toLogin(){me=null;clearInterval(timer);$('boot').hidden=true;show('login')}
-async function enter(u){me=u;$('who').textContent=u.username;$('tu').hidden=u.role!=='admin';show('app');
+async function enter(u){me=u;$('who').textContent=u.username;$('tu').hidden=u.role!=='admin';$('te').hidden=u.role!=='admin';$('tt').hidden=u.role!=='admin';show('app');
  await Promise.all([loadProducts(false).catch(()=>{}),loadOrders()]);if(u.role==='admin')loadUsers();
  clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)loadOrders()},45000)}
 (async()=>{try{const u=await backend.me();u?enter(u):toLogin()}catch(e){$('boot').innerHTML='<div class="box err">'+esc(msg(e))+' <button onclick="location.reload()">إعادة المحاولة</button></div>'}})();
@@ -117,7 +136,7 @@ function startEdit(on){const o=orders.find(x=>String(x.on)===String(on));if(!o)r
  f.customer.value=o.customer;f.code.value=o.code;updateDesc();f.qty.value=o.qty;f.price.value=o.price;f.pay.value=o.cash?'كاش':'آجل';
  f.len.value=o.len||'';f.noz.value=o.noz||'';f.cap.value=o.cap||'';
  $('fb').textContent='حفظ التعديل (أوردر '+o.on+')';$('fc').hidden=false;$('fe').textContent=$('fo').textContent='';scrollTo(0,0)}
-$('rows').onclick=e=>{const on=e.target.dataset.ed;if(on)startEdit(on)};
+$('rows').onclick=e=>{const d=e.target.dataset;if(d.rq)return openReq(d.rq);if(d.ed)startEdit(d.ed)};
 function updateDesc(){const c=$('code').value,p=findP(c);$('desc').value=p?p.name:(c.trim()?'كود غير موجود':'')}
 $('code').oninput=updateDesc;
 f.onsubmit=async e=>{e.preventDefault();$('fe').textContent=$('fo').textContent='';const b=Object.fromEntries(new FormData(f)),p=findP(b.code),qty=+b.qty,price=+b.price;
@@ -130,7 +149,7 @@ f.onsubmit=async e=>{e.preventDefault();$('fe').textContent=$('fo').textContent=
   await loadOrders()}
  catch(x){$('fo').textContent='';$('fe').textContent=msg(x);if(!store.get(K))toLogin()}finally{$('fb').disabled=false}};
 function render(){const t=$('q').value.trim().toUpperCase();
- $('rows').innerHTML=orders.filter(o=>!t||[o.on,o.customer,o.code,o.desc].join(' ').toUpperCase().includes(t)).map(o=>`<tr><td>${esc(o.on)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.code)}</td><td>${esc(o.desc)}</td><td>${fmt(o.qty)}</td><td>${fmt(o.price)}</td><td>${fmt(o.total)}</td><td>${o.cash?'كاش':'آجل'}</td><td>${esc(o.len)}</td><td>${esc(o.noz)}</td><td>${esc(o.cap)}</td><td>${esc(o.enteredBy)}</td><td>${me&&me.role==='admin'?`<button class="s" data-ed="${esc(o.on)}">تعديل</button>`:''}</td></tr>`).join('');
+ $('rows').innerHTML=orders.filter(o=>!t||[o.on,o.customer,o.code,o.desc].join(' ').toUpperCase().includes(t)).map(o=>`<tr><td>${esc(o.on)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.code)}</td><td>${esc(o.desc)}</td><td>${fmt(o.qty)}</td><td>${fmt(o.price)}</td><td>${fmt(o.total)}</td><td>${o.cash?'كاش':'آجل'}</td><td>${esc(o.len)}</td><td>${esc(o.noz)}</td><td>${esc(o.cap)}</td><td>${esc(o.enteredBy)}</td><td><button class="s" data-rq="${esc(o.on)}">طلب تعديل</button>${me&&me.role==='admin'?` <button class="s" data-ed="${esc(o.on)}">تعديل</button>`:''}</td></tr>`).join('');
  $('count').textContent=orders.length+' أوردر'}
 $('q').oninput=render;$('rf').onclick=loadOrders;
 $('csv').onclick=()=>{const h=['on','date','customer','code','desc','qty','price','total','cash','len','noz','cap','enteredBy'];
@@ -150,8 +169,41 @@ $('urows').onclick=async e=>{const d=e.target.dataset,n=d.tg||d.rl||d.rp||d.du,u
   if(d.rp){const p=prompt('كلمة السر الجديدة لـ '+n+' (6 حروف أو أكتر)');if(!p)return;await backend.resetPassword(n,p);alert('اتغيرت')}
   if(d.du&&confirm('تمسح المستخدم؟ أوردراته القديمة هتفضل في الشيت.'))await backend.deleteUser(n);
   loadUsers()}catch(x){alert(msg(x))}};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const id of ['po','pp','pu'])$(id).hidden=id!==b.dataset.t});
+
+// ---------- طلبات التعديل
+function openReq(on){rqOn=on;$('rqon').textContent='أوردر رقم '+on;$('rqt').value='';$('rqe').textContent=$('rqo').textContent='';$('rqm').hidden=false;setTimeout(()=>{try{$('rqt').focus()}catch(e){}},60)}
+function closeReq(){$('rqm').hidden=true;rqOn=null}
+$('rqc').onclick=closeReq;
+$('rqs').onclick=async()=>{const t=$('rqt').value.trim();
+ if(!t){$('rqe').textContent='اكتب التعديل المطلوب الأول';return}
+ $('rqs').disabled=true;
+ try{await backend.requestEdit(rqOn,t);$('rqo').textContent='وصل الطلب';$('rqe').textContent='';setTimeout(closeReq,900)}
+ catch(x){$('rqe').textContent=msg(x)}finally{$('rqs').disabled=false}};
+function renderRequests(){$('rec').textContent=requests.length+' طلب مفتوح';
+ $('rerows').innerHTML=requests.map(q=>`<tr><td>${esc(q.on)}</td><td>${esc(q.by)}</td><td>${esc(q.date)}</td><td style="white-space:normal">${esc(q.text)}</td><td><button class="s" data-done="${q.row}">تم</button></td></tr>`).join('')}
+async function loadRequests(){try{const r=await backend.editRequests();requests=r.requests||[];renderRequests()}catch(x){$('rec').textContent=msg(x)}}
+$('ref').onclick=loadRequests;
+$('rerows').onclick=async e=>{const r=e.target.dataset.done;if(!r)return;e.target.disabled=true;
+ try{await backend.resolveRequest(Number(r));await loadRequests()}catch(x){alert(msg(x));e.target.disabled=false}};
+// ---------- التقارير
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function M(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})}
+function rtable(title,head,items,cells){if(!items||!items.length)return '';
+ return `<h2 style="margin:16px 0 8px">${title}</h2><div class="wrap"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${items.map(it=>`<tr>${cells(it).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function renderReport(r){
+ $('rout').innerHTML=`<div class="box"><div class="kpi"><div>قيمة الأوردرات<b class="big">${M(r.value)}</b></div><div>عدد الأوردرات<b>${M(r.orders)}</b></div><div>الكمية<b>${M(r.qty)}</b></div></div>
+  <div style="margin-top:10px;font-size:13px;color:#666">من ${esc(r.from||'البداية')} إلى ${esc(r.to||'النهاردة')}</div></div>
+ <div class="box"><b>كاش:</b> ${M(r.cash.orders)} أوردر · ${M(r.cash.qty)} كمية · ${M(r.cash.value)} جنيه<br><b>آجل:</b> ${M(r.credit.orders)} أوردر · ${M(r.credit.qty)} كمية · ${M(r.credit.value)} جنيه</div>`
+ + rtable('حسب المستخدم',['المستخدم','أوردرات','القيمة'],r.users,u=>[esc(u.user),M(u.orders),M(u.value)])
+ + rtable('أعلى ١٠ عملاء',['العميل','أوردرات','القيمة'],r.topCustomers,u=>[esc(u.name),M(u.orders),M(u.value)])
+ + rtable('أعلى ١٠ أكواد',['الكود','البيان','أوردرات','القيمة'],r.topCodes,u=>[esc(u.code),esc(u.desc),M(u.orders),M(u.value)])}
+async function runReport(){$('rgo').disabled=true;$('rmeta').textContent='جاري الحساب...';
+ try{renderReport(await backend.report($('rfrom').value,$('rto').value));$('rmeta').textContent=''}catch(x){$('rmeta').textContent=msg(x)}finally{$('rgo').disabled=false}}
+$('rgo').onclick=runReport;
+function openReports(){if(!$('rfrom').value){const d=new Date();$('rfrom').value=ymd(new Date(d.getFullYear(),d.getMonth(),1));$('rto').value=ymd(d);runReport()}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const id of ['po','pp','pu','pe','pt'])$(id).hidden=id!==b.dataset.t;if(b.dataset.t==='pe')loadRequests();if(b.dataset.t==='pt')openReports()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
+
