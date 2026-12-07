@@ -85,10 +85,18 @@ th{background:var(--thbg);color:var(--thtxt);font-size:13px;font-weight:700;lett
 tbody tr:last-child td{border-bottom:0}
 tbody tr:hover{background:var(--rowhov)}
 #rows td:nth-child(3){font-weight:600}
-#rows td:nth-child(4){font-family:'DejaVu Sans Mono',monospace;font-size:12.5px;color:#8a8a90}
-#rows td:nth-child(5){max-width:200px;overflow:hidden;text-overflow:ellipsis}
-#rows td:nth-child(8){font-weight:700}
-#rows td:nth-child(14){white-space:nowrap}
+#rows td:nth-child(4){white-space:nowrap}
+#rows td:nth-child(5){font-family:'DejaVu Sans Mono',monospace;font-size:12.5px;color:#8a8a90}
+#rows td:nth-child(6){max-width:200px;overflow:hidden;text-overflow:ellipsis}
+#rows td:nth-child(9){font-weight:700}
+#rows td:nth-child(16){white-space:nowrap}
+.sl{font-size:13px;color:#45454c;font-weight:600}
+.sln{color:#b3b3b8}
+.ob{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.5}
+.ob.ok{background:#eaf6ee;color:#0a7a3d;border:1px solid #cfe9d8}
+.ob.old{background:#fdf3e6;color:#8a5a08;border:1px solid #f3ddb8}
+.ob.oth{background:#f2f0ed;color:#5f5f66;border:1px solid #e7e4df}
+.ob.none{color:#b3b3b8}
 small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 .rmode{background:#fdf3e6;border:1px solid #f3ddb8;color:#8a5a08;border-radius:var(--r2);
  padding:10px 12px;font-size:13.5px;margin:0 0 14px}
@@ -166,7 +174,7 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 <label>لون الأوفر كاب (اختياري)<input name="cap" autocomplete="off"></label></div>
 <div class="err" id="fe"></div><div class="ok" id="fo"></div><button id="fb">حفظ الأوردر</button> <button id="fc" type="button" class="s" hidden>إلغاء التعديل</button></form>
 <section><div class="bar"><input id="q" placeholder="بحث بالعميل أو الكود أو البيان أو الرقم"><button id="rf" type="button" class="g">تحديث</button><button id="csv" type="button">تصدير CSV</button></div>
-<div class="wrap"><table><thead><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>الكود</th><th>البيان</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>كاش/آجل</th><th>الشاليمو</th><th>النوزل</th><th>الأوفر كاب</th><th>اتسجل بواسطة</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="wrap"><table><thead><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>السيلز</th><th>الكود</th><th>البيان</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>كاش/آجل</th><th>حالة الأوردر</th><th>الشاليمو</th><th>النوزل</th><th>الأوفر كاب</th><th>اتسجل بواسطة</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <small>بيعرض آخر 300 أوردر من الشيت. الأوردر بيتسجل في أول صف مرقّم فاضي في شيت الأوردرات.</small></section></div>
 <div id="pp" hidden><section><h2>المنتجات</h2><small>القائمة من Sheet2 في الشيت. عشان تضيف أو تعدّل منتج، عدّله في الشيت وبعدين اضغط تحديث.</small>
 <div class="bar" style="margin-top:10px"><input id="pq" placeholder="بحث في المنتجات"><button id="prf" type="button" class="g">تحديث</button><span id="pc"></span></div>
@@ -276,8 +284,10 @@ f.onsubmit=async e=>{e.preventDefault();$('fe').textContent=$('fo').textContent=
   else{const r=await backend.addOrder(o);f.reset();$('desc').value='';$('fo').textContent='اتسجل برقم '+r.on}
   await loadOrders()}
  catch(x){$('fo').textContent='';$('fe').textContent=msg(x);if(!store.get(K))toLogin()}finally{$('fb').disabled=false}};
+const slCell=o=>{const v=salesLabel(o.sales);return v?'<td><span class="sl">'+esc(v)+'</span></td>':'<td><span class="sln">—</span></td>'};
+const obCell=o=>{const v=String(o.ob==null?'':o.ob).trim();if(!v)return '<td><span class="ob none">—</span></td>';const k=v==='تم'?'ok':(v.toUpperCase()==='OLD'?'old':'oth');return '<td><span class="ob '+k+'">'+esc(v)+'</span></td>'};
 function render(){const t=$('q').value.trim().toUpperCase();
- $('rows').innerHTML=orders.filter(o=>!t||[o.on,o.customer,o.code,o.desc].join(' ').toUpperCase().includes(t)).map(o=>`<tr><td>${esc(o.on)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.code)}</td><td>${esc(o.desc)}</td><td>${fmt(o.qty)}</td><td>${fmt(o.price)}</td><td>${fmt(o.total)}</td><td>${o.cash?'كاش':'آجل'}</td><td>${esc(o.len)}</td><td>${esc(o.noz)}</td><td>${esc(o.cap)}</td><td>${esc(o.enteredBy)}</td><td><button class="s" data-rq="${esc(o.on)}">طلب تعديل</button>${me&&me.role==='admin'?` <button class="s" data-ed="${esc(o.on)}">تعديل</button>`:''}</td></tr>`).join('');
+ $('rows').innerHTML=orders.filter(o=>!t||[o.on,o.customer,o.code,o.desc].join(' ').toUpperCase().includes(t)).map(o=>`<tr><td>${esc(o.on)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td>${slCell(o)}<td>${esc(o.code)}</td><td>${esc(o.desc)}</td><td>${fmt(o.qty)}</td><td>${fmt(o.price)}</td><td>${fmt(o.total)}</td><td>${o.cash?'كاش':'آجل'}</td>${obCell(o)}<td>${esc(o.len)}</td><td>${esc(o.noz)}</td><td>${esc(o.cap)}</td><td>${esc(o.enteredBy)}</td><td><button class="s" data-rq="${esc(o.on)}">طلب تعديل</button>${me&&me.role==='admin'?` <button class="s" data-ed="${esc(o.on)}">تعديل</button>`:''}</td></tr>`).join('');
  $('count').textContent=orders.length+' أوردر'}
 $('q').oninput=render;$('rf').onclick=loadOrders;
 $('csv').onclick=()=>{const h=['on','date','customer','code','desc','qty','price','total','cash','len','noz','cap','enteredBy'];
@@ -370,4 +380,5 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 </script>
 </body>
 </html>
+
 
