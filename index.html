@@ -152,7 +152,7 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 <label>كلمة السر<input name="password" type="password" autocomplete="current-password" required></label>
 <div class="err" id="le"></div><button id="lb">دخول</button></form></main>
 <main id="app" hidden>
-<div class="tabs"><button class="on" data-t="po">الأوردرات</button><button data-t="pp">المنتجات</button><button data-t="pu" id="tu" hidden>المستخدمين</button><button data-t="pe" id="te" hidden>طلبات التعديل</button><button data-t="pt" id="tt" hidden>التقارير</button></div>
+<div class="tabs"><button class="on" data-t="po">الأوردرات</button><button data-t="pp">المنتجات</button><button data-t="pcust">منتجات العميل</button><button data-t="pu" id="tu" hidden>المستخدمين</button><button data-t="pe" id="te" hidden>طلبات التعديل</button><button data-t="pt" id="tt" hidden>التقارير</button></div>
 <div id="po">
 <form id="f"><h2 id="fh">أوردر جديد</h2><div id="rmode" class="rmode" hidden></div><div class="grid">
 <label>العميل<input name="customer" required autocomplete="off"></label>
@@ -171,6 +171,11 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 <div id="pp" hidden><section><h2>المنتجات</h2><small>القائمة من Sheet2 في الشيت. عشان تضيف أو تعدّل منتج، عدّله في الشيت وبعدين اضغط تحديث.</small>
 <div class="bar" style="margin-top:10px"><input id="pq" placeholder="بحث في المنتجات"><button id="prf" type="button" class="g">تحديث</button><span id="pc"></span></div>
 <div class="wrap"><table><thead><tr><th>الكود</th><th>البيان</th></tr></thead><tbody id="prows"></tbody></table></div></section></div>
+<div id="pcust" hidden><section><h2>منتجات العميل</h2>
+<small>اكتب اسم العميل، وهتشوف كل المنتجات اللي خدها قبل كده: إجمالي الكمية، عدد الأوردرات، وآخر سعر لكل منتج. الحساب من كل الأوردرات في الشيت مش من آخر ٣٠٠ بس.</small>
+<form id="cf" style="margin-top:14px"><div class="bar"><label style="flex:1 1 240px">اسم العميل<input id="cq" name="customer" list="custList" autocomplete="off" required placeholder="اكتب الاسم أو اختار من القائمة"><datalist id="custList"></datalist></label><button id="cgo" type="submit">عرض المنتجات</button></div></form>
+<div class="err" id="ce"></div>
+<div id="cout"><div class="empty">اكتب اسم العميل فوق عشان تبدأ.</div></div></section></div>
 <div id="pu" hidden><form id="uf"><h2>مستخدم جديد</h2><div class="grid">
 <label>اسم المستخدم (إنجليزي)<input name="username" required autocomplete="off"></label>
 <label>كلمة السر (6 حروف أو أكتر)<input name="password" type="password" required autocomplete="new-password"></label>
@@ -207,6 +212,8 @@ const backend={
  changePassword:(old,nw)=>call('changePassword',{old,new:nw}),
  async products(){return (await call('products')).products},
  async orders(){return (await call('orders')).orders},
+ async customers(){return (await call('customers')).customers},
+ customerProducts:customer=>call('customerProducts',{customer}),
  addOrder:o=>call('addOrder',o),
  editOrder:o=>call('editOrder',o),
  async users(){return (await call('users')).users},
@@ -280,6 +287,25 @@ $('csv').onclick=()=>{const h=['on','date','customer','code','desc','qty','price
 function renderProducts(){const t=$('pq').value.trim().toUpperCase();const l=products.filter(p=>!t||(p.code+' '+p.name).toUpperCase().includes(t));
  $('pc').textContent=products.length+' منتج';$('prows').innerHTML=l.slice(0,200).map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td></tr>`).join('')}
 $('pq').oninput=renderProducts;$('prf').onclick=()=>loadProducts(true).catch(x=>alert(msg(x)));
+// ---------- منتجات العميل
+let custNames=null;
+async function loadCustNames(){if(custNames)return custNames;
+ try{custNames=await backend.customers()}catch(e){custNames=[]}
+ const l=$('custList');if(l)l.innerHTML=custNames.map(c=>`<option value="${esc(c.name)}"></option>`).join('');
+ return custNames}
+function renderCust(r){
+ const names=(r&&r.matched)||[];
+ if(!names.length){$('cout').innerHTML='<div class="empty">مفيش أوردرات بالاسم ده. جرّب اسم تاني، أو اختار الاسم من القائمة اللي بتظهر وانت بتكتب.</div>';return}
+ const who=names.map(n=>esc(n.name)).join(' · ');
+ const last=r.lastDate?' · آخر أوردر '+esc(r.lastDate):'';
+ $('cout').innerHTML=`<div class="box"><div class="kpi"><div>إجمالي الكمية<b class="big">${M(r.qty)}</b></div><div>عدد الأوردرات<b>${M(r.orders)}</b></div><div>إجمالي القيمة<b>${M(r.value)}</b></div></div>
+  <div style="margin-top:10px;font-size:13px;color:#666">${who}${last}</div></div>
+ <div class="wrap"><table><thead><tr><th>الكود</th><th>البيان</th><th>إجمالي الكمية</th><th>عدد الأوردرات</th><th>آخر سعر</th><th>آخر أوردر</th></tr></thead><tbody>${r.products.map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.desc)}</td><td>${M(p.qty)}</td><td>${M(p.orders)}</td><td>${p.lastPrice===null||p.lastPrice===undefined?'—':M(p.lastPrice)}</td><td>${esc(p.lastDate||'—')}</td></tr>`).join('')}</tbody></table></div>
+ ${r.more?`<small>وفي ${M(r.more)} منتج كمان مش ظاهرين في الجدول.</small>`:''}`}
+$('cf').onsubmit=async e=>{e.preventDefault();const q=$('cq').value.trim();$('ce').textContent='';
+ if(!q){$('ce').textContent='اكتب اسم العميل الأول';return}
+ $('cgo').disabled=true;$('cout').innerHTML='<div class="empty">جاري الحساب...</div>';
+ try{renderCust(await backend.customerProducts(q))}catch(x){$('cout').innerHTML='';$('ce').textContent=msg(x);if(!store.get(K))toLogin()}finally{$('cgo').disabled=false}};
 const SALES_NAMES={Y:'آية',R:'ريم',S:'سليمان',N:'ناجي'};
 const salesLabel=v=>{v=String(v||'').toUpperCase();return v?(SALES_NAMES[v]?v+' - '+SALES_NAMES[v]:v):''};
 $('salesSel').onchange=()=>{$('salesOtherBox').hidden=$('salesSel').value!=='__other';if(!$('salesOtherBox').hidden)$('salesOther').focus()};
@@ -339,7 +365,7 @@ async function runReport(){$('rgo').disabled=true;$('rmeta').textContent='جار
  try{renderReport(await backend.report($('rfrom').value,$('rto').value));$('rmeta').textContent=''}catch(x){$('rmeta').textContent=msg(x)}finally{$('rgo').disabled=false}}
 $('rgo').onclick=runReport;
 function openReports(){if(!$('rfrom').value){const d=new Date();$('rfrom').value=ymd(new Date(d.getFullYear(),d.getMonth(),1));$('rto').value=ymd(d);runReport()}}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const id of ['po','pp','pu','pe','pt'])$(id).hidden=id!==b.dataset.t;if(b.dataset.t==='pe'){reqFilter='pending';$('rmsg').textContent='';loadRequests()}if(b.dataset.t==='pt')openReports()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const id of ['po','pp','pcust','pu','pe','pt'])$(id).hidden=id!==b.dataset.t;if(b.dataset.t==='pe'){reqFilter='pending';$('rmsg').textContent='';loadRequests()}if(b.dataset.t==='pt')openReports();if(b.dataset.t==='pcust')loadCustNames()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
