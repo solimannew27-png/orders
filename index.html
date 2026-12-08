@@ -450,7 +450,7 @@ function openReports(){if(!$('rfrom').value){const d=new Date();$('rfrom').value
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const id of ['po','pp','pcust','pu','pe','pt','pb'])$(id).hidden=id!==b.dataset.t;if(b.dataset.t==='pe'){reqFilter='pending';$('rmsg').textContent='';loadRequests()}if(b.dataset.t==='pt')openReports();if(b.dataset.t==='pcust')loadCustNames();if(b.dataset.t==='pb')loadBalances()});
 async function loadBalances(){
   $('be').textContent='';$('bout').innerHTML='<div class="empty">جاري التحميل...</div>';
-  try{bal=(await backend.balances()).customers||[]}catch(e){bal=null;$('be').textContent=e.message||'حصلت مشكلة في تحميل الأرصدة';$('bout').innerHTML='';return}
+  try{bal=(await backend.balances()).customers||[]}catch(e){bal=null;$('be').textContent=e.message||(e.code==='network'?'مفيش اتصال، أو السيرفر مردّش بشكل صحيح. لو الإنترنت شغال فغالبًا صلاحية الشيت الجديد لسه ما اتوافقش عليها من Apps Script، أو النشر مش متحدّث.':'حصلت مشكلة في تحميل الأرصدة');$('bout').innerHTML='';return}
   renderBalances()}
 function renderBalances(){
   if(!bal)return;
