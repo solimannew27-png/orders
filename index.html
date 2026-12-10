@@ -383,7 +383,7 @@ async function call(action,data={}){
  return j}
 const backend={
  async me(){if(!store.get(K))return null;try{return await call('me')}catch(e){if(e.code==='network')throw e;return null}},
- async login(username,password){const j=await call('login',{username,password});store.set(K,j.token);return {username:j.username,role:j.role}},
+ async login(username,password){const j=await call('login',{username,password});store.set(K,j.token);return {username:j.username,role:j.role,access:j.access,warehouse:j.warehouse,stock:j.stock}},
  async logout(){store.del(K)},
  changePassword:(old,nw)=>call('changePassword',{old,new:nw}),
  async products(){return (await call('products')).products.map(a=>({code:a[0],name:a[1]}))},
@@ -1007,14 +1007,14 @@ const stCan=()=>!!me&&['admin','store','sales'].indexOf(accessOf(me))>=0;
 const stMoved=x=>!!(x.opening||x.in||x.out||x.sret||x.pret||x.balance);
 // الشاشة بتفتح على اللي ليه حركة بس؛ "الكل" بيجيب الـ2098 عند الطلب
 async function loadStock(force,all){
- if(all){if(stAll&&!force)return stAll;const r=await backend.stockBalances(true,!!force);stAll=r.items;return stAll}
+ if(all){if(stAll&&!force)return stAll;const r=await backend.stockBalances(true,!!force);if(r.meta&&r.meta.degraded)throw new Error('شيت الرصيد لسه بيتحمّل — دوس تحديث بعد لحظة');stAll=r.items;return stAll}
  const c=store.get('fp_stock');
  if(!force&&c){try{const o=JSON.parse(c);if(o.u===me.username&&Date.now()-o.t<1800000&&stItems.length){stMeta=o.m||stMeta;return stItems}}catch(e){}}
- const r=await backend.stockBalances(false,!!force);stItems=r.items;stMeta=r.meta||{};
+ const r=await backend.stockBalances(false,!!force);stItems=r.items;stMeta=r.meta||{};if(stMeta.degraded){return stItems}
  store.set('fp_stock',JSON.stringify({t:Date.now(),u:me?me.username:'',p:stItems.length,m:stMeta}));return stItems}
 async function openStock(force){if(!stCan())return;
  $('stcard').hidden=true;$('stlist').hidden=false;$('ste').textContent='';$('stlist').innerHTML='<div class="empty">جاري التحميل...</div>';
- try{await loadStock(!!force);renderStock()}catch(e){$('stlist').innerHTML='';$('ste').textContent=msg(e)}}
+ try{await loadStock(!!force);if(stMeta&&stMeta.degraded){stItems=[];stAll=null;stMeta={};$('stn').textContent='0';$('stneg').textContent='0';$('stsum').textContent='0';$('stc').textContent='';$('stlist').innerHTML='<div class="empty">شيت الرصيد لسه بيتحمّل — دوس تحديث بعد لحظة.</div>';return}renderStock()}catch(e){$('stlist').innerHTML='';$('ste').textContent=msg(e)}}
 function renderStock(){
  const q=$('stq').value.trim().toUpperCase();
  const src=(stFilter==='all'||stFilter==='zero')?(stAll||stItems):stItems;
