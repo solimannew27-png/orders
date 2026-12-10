@@ -165,23 +165,24 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 /* ---------- الشاشة الرئيسية (اختر القسم) ---------- */
 .home{max-width:760px;margin:0 auto}
 .home h2.pick{font-size:15px;font-weight:600;color:var(--muted);margin:2px 4px 6px}
-.sec{font-size:13px;font-weight:700;color:var(--accent);margin:20px 4px 10px}
-.sumcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin:0 0 12px;box-shadow:var(--shadow)}
-.sumh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sec{font-size:13px;font-weight:700;color:var(--accent);margin:12px 4px 6px}
+.sumcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin:0 0 8px;box-shadow:var(--shadow)}
+.sumh{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
 .sumh b{font-size:18px;font-weight:800}
 .sumh a{font-size:13px;color:var(--muted);cursor:pointer}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat{background:#f6f7f9;border:1px solid var(--border);border-radius:14px;padding:14px 6px;text-align:center}
-.stat span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#f6f7f9;border:1px solid var(--border);border-radius:12px;padding:9px 6px;text-align:center}
+.stat span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
 .stat b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
 .stat b.g{color:var(--ok)}.stat b.r{color:var(--danger)}
 .sumnote{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:128px;
-  padding:16px 8px;margin:0;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r);
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+@media (max-width:560px){.cards{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:7px}.card{font-size:14px;min-height:86px;padding:8px 5px}}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:94px;
+  padding:9px 6px;margin:0;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--r);
   box-shadow:var(--shadow);cursor:pointer;font:inherit;font-size:16px;font-weight:700}
 .card .ic{font-size:42px;line-height:1}
-.card .ic svg{width:42px;height:42px;display:block;margin:0 auto;stroke:currentColor;fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.card .ic svg{width:54px;height:54px;display:block;margin:0 auto}
 .card:active{transform:scale(.98)}
 .card .bdg{position:absolute;top:10px;left:10px;background:var(--danger);color:#fff;border-radius:999px;font-size:12px;font-weight:700;
   min-width:22px;height:22px;padding:0 6px;display:flex;align-items:center;justify-content:center}
@@ -215,7 +216,10 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
   #csprint thead{display:table-header-group}
   #csprint tr{page-break-inside:avoid}
   #csprint .pt{page-break-inside:avoid}
-  #csprint .num{white-space:nowrap;font-size:7pt}
+  #csprint td{overflow:hidden}
+  #csprint td.dsc{white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-size:7.2pt}
+  #csprint td.dsc div{display:block;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.28}
+  #csprint .num{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:6.9pt}
   #csprint .hd th{background:#eee;font-size:7.2pt}
   #csprint .tt th{background:#eee;font-size:7.4pt}
   #csprint .tt td{font-size:8.6pt;font-weight:700;white-space:nowrap}
@@ -244,28 +248,28 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 <div class="stats"><div class="stat"><span>كاش</span><b class="g" id="sc">0</b></div><div class="stat"><span>آجل</span><b class="r" id="sr">0</b></div><div class="stat"><span>الإجمالي</span><b id="st">0</b></div></div>
 <div class="sumnote" id="sn"></div></div>
 <div class="cards">
-<button type="button" class="card" data-t="po" data-m="new"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M14 3l5 5v3"/><path d="M14 3v5h5"/><path d="M17.5 15v6"/><path d="M14.5 18h6"/></svg></span>أوردر جديد</button>
-<button type="button" class="card" data-t="po" data-m="list"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span>الأوردرات</button>
-<button type="button" class="card" data-t="pp"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0l-7-7A2 2 0 0 1 3 12.2V5a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6l7 7a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.6"/></svg></span>المنتجات</button>
-<button type="button" class="card" data-t="pcust"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="7" r="3"/><path d="M3 20a5.5 5.5 0 0 1 11 0"/><rect x="15" y="13.5" width="6" height="6" rx="1"/><path d="M15 16.5h6"/></svg></span>منتجات العميل</button>
-<button type="button" class="card" data-t="pcs"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7l-4-4z"/><path d="M15 3v4h4"/><path d="M8.5 12h7"/><path d="M8.5 16h4.5"/></svg></span>كشف حساب عميل</button>
+<button type="button" class="card" data-t="po" data-m="new"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><path d="M15 12h11l7 7v17a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 13 36V14.5A2.5 2.5 0 0 1 15.5 12z" fill="#2b2b30"/><path d="M26 12l7 7h-5.5A1.5 1.5 0 0 1 26 17.5z" fill="#6d6d75"/><rect x="17" y="23" width="9" height="2.6" rx="1.3" fill="#fff"/><rect x="17" y="28" width="7" height="2.6" rx="1.3" fill="#fff"/><circle cx="33" cy="33" r="9" fill="#c8102e"/><path d="M33 28.6v8.8M28.6 33h8.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span>أوردر جديد</button>
+<button type="button" class="card" data-t="po" data-m="list"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><path d="M24 9l15 7.5v15L24 39 9 31.5v-15z" fill="#2b2b30"/><path d="M24 9l15 7.5-15 7.5-15-7.5z" fill="#c8102e"/><path d="M24 24v15l15-7.5v-15z" fill="#4a4a52"/></svg></span>الأوردرات</button>
+<button type="button" class="card" data-t="pp"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><path d="M40.4 26.4l-14 14a3.6 3.6 0 0 1-5 0L7.6 26.6A3.6 3.6 0 0 1 6.6 24V10.6A4 4 0 0 1 10.6 6.6H24a3.6 3.6 0 0 1 2.6 1l13.8 13.8a3.6 3.6 0 0 1 0 5z" fill="#2b2b30"/><circle cx="16.5" cy="16.5" r="3.4" fill="#c8102e"/></svg></span>المنتجات</button>
+<button type="button" class="card" data-t="pcust"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><circle cx="15.5" cy="16" r="6" fill="#2b2b30"/><path d="M4.5 38a11 11 0 0 1 22 0z" fill="#2b2b30"/><rect x="27.5" y="24.5" width="15" height="14" rx="3.4" fill="#c8102e" stroke="#fde8ea" stroke-width="2.6"/><path d="M30.5 31.5h9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></span>منتجات العميل</button>
+<button type="button" class="card" data-t="pcs"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><rect x="13" y="9" width="22" height="30" rx="3.4" fill="#2b2b30"/><rect x="13" y="9" width="22" height="8" rx="3.4" fill="#c8102e"/><rect x="18" y="21.5" width="12" height="2.6" rx="1.3" fill="#fff"/><rect x="18" y="27" width="12" height="2.6" rx="1.3" fill="#fff"/><rect x="18" y="32.5" width="7.5" height="2.6" rx="1.3" fill="#fff"/></svg></span>كشف حساب عميل</button>
 </div>
 </div>
 <div id="findsec"><div class="sec">الاستعلام</div><div class="cards">
-<button type="button" class="card" data-t="pf"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span>استعلام برقم الأوردر</button>
+<button type="button" class="card" data-t="pf"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><circle cx="21" cy="21" r="11" fill="none" stroke="#2b2b30" stroke-width="4.4"/><path d="M29.5 29.5L38.5 38.5" stroke="#c8102e" stroke-width="5" stroke-linecap="round"/></svg></span>استعلام برقم الأوردر</button>
 </div></div>
 <div id="whsec" hidden><div class="sec">المخازن</div><div class="cards">
-<button type="button" class="card" data-t="pwh"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9.5L12 4l9 5.5V21"/><path d="M2 21h20"/><path d="M8 21v-7h8v7"/><path d="M8 17h8"/></svg></span>المخازن</button>
+<button type="button" class="card" data-t="pwh"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><path d="M8 39V20.5L24 11l16 9.5V39z" fill="#2b2b30"/><path d="M24 11l16 9.5H8z" fill="#c8102e"/><rect x="18.5" y="27" width="11" height="12" rx="1.6" fill="#f7f7f8"/><rect x="21" y="30" width="6" height="2.2" rx="1.1" fill="#c8102e"/></svg></span>المخازن</button>
 </div></div>
 <div id="stsec" hidden><div class="sec">المخزون</div><div class="cards">
-<button type="button" class="card" data-t="pst"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg></span>أرصدة المخزون</button>
+<button type="button" class="card" data-t="pst"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><path d="M24 8.5l15.5 7.8L24 24.1 8.5 16.3z" fill="#c8102e"/><path d="M8.5 23.5L24 31.3l15.5-7.8" stroke="#2b2b30" stroke-width="4.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.5 31.5L24 39.3l15.5-7.8" stroke="#2b2b30" stroke-width="4.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg></span>أرصدة المخزون</button>
 </div></div>
 <div id="adm" hidden><div class="sec">الإدارة</div><div class="cards">
-<button type="button" class="card" data-t="pu"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16.6 5.4a3.2 3.2 0 0 1 0 5.2"/><path d="M18.2 14.2a6.5 6.5 0 0 1 3.3 5.8"/></svg></span>المستخدمين</button>
-<button type="button" class="card" data-t="pe"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></span>طلبات التعديل<span class="bdg" id="rbd" hidden>0</span></button>
-<button type="button" class="card" data-t="pb"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4"/><path d="M18 10v4"/></svg></span>أرصدة العملاء</button>
-<button type="button" class="card" data-t="pt"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5V20h16.5"/><rect x="7" y="12" width="3" height="5"/><rect x="12" y="8" width="3" height="9"/><rect x="17" y="14" width="3" height="3"/></svg></span>التقارير</button>
-<button type="button" class="card" data-t="pcnt"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 12l2.5 2.5L16 9.5"/></svg></span>الجرد</button>
+<button type="button" class="card" data-t="pu"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><circle cx="31" cy="18" r="5.6" fill="#c8102e"/><path d="M21.5 38a9.8 9.8 0 0 1 19 0z" fill="#c8102e"/><circle cx="17" cy="16.5" r="6.4" fill="#2b2b30"/><path d="M5 38a12 12 0 0 1 24 0z" fill="#2b2b30"/></svg></span>المستخدمين</button>
+<button type="button" class="card" data-t="pe"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><path d="M12 36.5l2.4-8.6 17.4-17.4a4.2 4.2 0 0 1 5.9 5.9L20.3 33.8z" fill="#2b2b30"/><path d="M12 36.5l2.4-8.6 6.2 6.2z" fill="#c8102e"/></svg></span>طلبات التعديل<span class="bdg" id="rbd" hidden>0</span></button>
+<button type="button" class="card" data-t="pb"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><rect x="6" y="14" width="36" height="22" rx="4.5" fill="#2b2b30"/><circle cx="24" cy="25" r="6.6" fill="#c8102e"/><path d="M24 21.6v6.8M21.8 23.6h3.6a1.9 1.9 0 0 1 0 3.8h-3.6" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg></span>أرصدة العملاء</button>
+<button type="button" class="card" data-t="pt"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><rect x="9" y="26" width="7.5" height="14" rx="2.2" fill="#c8102e"/><rect x="20" y="16" width="7.5" height="24" rx="2.2" fill="#2b2b30"/><rect x="31" y="21.5" width="7.5" height="18.5" rx="2.2" fill="#2b2b30"/><path d="M7 40.5h34" stroke="#2b2b30" stroke-width="3" stroke-linecap="round"/></svg></span>التقارير</button>
+<button type="button" class="card" data-t="pcnt"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><rect x="11.5" y="9" width="25" height="31" rx="4" fill="#2b2b30"/><rect x="17.5" y="6" width="13" height="6.5" rx="2.4" fill="#c8102e"/><path d="M18.5 26.5l4.2 4.2 8.2-8.4" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>الجرد</button>
 </div></div>
 </div>
 <div id="backbar" class="backbar" hidden><button type="button" id="bk">→ الرئيسية</button><span id="bt"></span></div>
@@ -779,6 +783,12 @@ async function csGo(force){
  try{const r=await backend.customerStatement({customer:c,from:$('csfrom').value,to:$('csto').value,force:force2});csRender(r)}
  catch(e){$('csout').innerHTML='';$('cse').textContent=msg(e)}
  finally{csBusy=false;$('csgo').disabled=false}}
+// رصيد أول المدة معتمد بس لو مطابق لحركة السنة في الشيت (الخادم بيرسل openingOk)
+const csOpenState=r=>!r.openingKnown?'none':(r.openingOk===false?'unsure':'ok');
+const csOpenTxt=r=>{const st=csOpenState(r);return st==='ok'?m2h(r.opening):st==='unsure'?'غير مؤكد':'غير مسجل'};
+const csRemTxt=r=>{const st=csOpenState(r);return st==='ok'?m2h(r.totals.remaining):m2h(r.totals.remainingNoOpening)};
+const csRemLbl=r=>csOpenState(r)==='ok'?'الباقي':'الباقي (من غير الافتتاحي)';
+const csFootTxt=r=>'فرست بلاست · كشف حساب'+(csOpenState(r)==='none'?' · رصيد أول المدة غير مسجل لهذا العميل':csOpenState(r)==='unsure'?' · رصيد أول المدة غير مؤكد — راجع شيت الأرصدة':'');
 function csLedger(r){
  const rows=[];
  const drv=s=>(s.grossRaw===null||s.grossRaw===undefined)?s.gross:s.grossRaw;
@@ -787,20 +797,21 @@ function csLedger(r){
  (r.collections||[]).forEach(c=>rows.push({t:1,d:c.date,p:c.permit,on:'',desc:(c.note||'تحصيل'),q:'',pr:'',dr:0,cr:Number(crv(c))||0}));
  rows.sort((a,b)=>{if(a.d!==b.d)return a.d<b.d?-1:1;if(a.t!==b.t)return a.t-b.t;return String(a.p||'').localeCompare(String(b.p||''),'en',{numeric:true})});
  // الرصيد بيتجمع بالقيمة الكاملة قبل التقريب، والتقريب للعرض بس، عشان آخر سطر يطابق خانة الباقي
- let bal=r.openingKnown?(Number(r.opening)||0):0;
- const out=[{op:true,d:r.period.from,desc:'رصيد أول المدة',bal:r.openingKnown?bal:null}];
+ // لو الافتتاحي غير مؤكد: العمود يبدأ من صفر ويتجمع من حركة الفترة بس
+ const st=csOpenState(r), known=st==='ok';
+ let bal=known?(Number(r.opening)||0):0;
+ const out=[{op:true,d:r.period.from,desc:known?'رصيد أول المدة':'رصيد أول المدة (غير مؤكد)',bal:known?bal:null,na:known?'غير مسجل':'غير مؤكد'}];
  rows.forEach(x=>{bal+=x.dr-x.cr;out.push(Object.assign({},x,{bal:Math.round(bal*100)/100}))});
  return out;
 }
 function csRender(r){csData=r;$('cspr').hidden=false;$('cswa').hidden=false;
- const op=r.openingKnown?m2h(r.opening):'غير مسجل';
- const rem=r.openingKnown?m2h(r.totals.remaining):m2h(r.totals.remainingNoOpening);
- const remLbl=r.openingKnown?'الباقي':'الباقي (من غير الافتتاحي)';
+ const op=csOpenTxt(r), rem=csRemTxt(r), remLbl=csRemLbl(r), ost=csOpenState(r);
  let h='<div class="box" style="padding:14px;margin:0 0 12px"><div class="kpi">'+
   `<div>العميل<b>${esc(r.matched||r.customer)}</b></div>`+
   `<div>من<b>${esc(dmy(r.period.from))}</b></div><div>إلى<b>${esc(dmy(r.period.to))}</b></div>`+
   `<div>رصيد أول المدة<b>${op}</b></div></div>`+
-  (r.openingKnown?'':`<div class="drift" style="margin-top:8px">رصيد أول المدة مش مسجل للعميل ده في شيت أرصدة العملاء، فالباقي تحت محسوب من حركة الفترة بس.</div>`)+
+  (ost==='none'?`<div class="drift" style="margin-top:8px">رصيد أول المدة مش مسجل للعميل ده في شيت أرصدة العملاء، فالباقي تحت محسوب من حركة الفترة بس.</div>`:'')+
+  (ost==='unsure'?`<div class="drift" style="margin-top:8px"><b>رصيد أول المدة غير مؤكد — راجع شيت الأرصدة.</b> الرقم اللي في الشيت للعميل ده مش متطابق مع حركته (مبيعاته وتحصيلاته)، وغالبًا العمود R اتزحزح عن الأسماء. الباقي والأرصدة تحت محسوبين من حركة الفترة بس.</div>`:'')+
   (r.openingError?`<div class="drift" style="margin-top:8px">${esc(r.openingError)}</div>`:'')+'</div>';
  h+='<div class="box" style="padding:14px;margin:0 0 12px"><div class="kpi">'+
   `<div>المبيعات قبل الضريبة<b>${csM(r.totals.sales)}</b></div><div>الضريبة<b>${csM(r.totals.vat)}</b></div>`+
@@ -813,7 +824,7 @@ function csRender(r){csData=r;$('cspr').hidden=false;$('cswa').hidden=false;
  h+='<h3 style="margin:14px 0 8px;font-size:15px">حركة الحساب ('+(led.length-1)+')</h3>';
  h+='<div class="wrap rtable"><table><thead><tr><th>التاريخ</th><th>رقم السند</th><th>البيان</th><th>الكمية</th><th>السعر</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>'+
   led.map(x=>{
-   const neg=x.bal!==null&&x.bal<0, bc=x.bal===null?'غير مسجل':m2h(x.bal);
+   const neg=x.bal!==null&&x.bal<0, bc=x.bal===null?(x.na||'غير مسجل'):m2h(x.bal);
    return '<tr'+(x.op?' style="background:#f4f4f4;font-weight:700"':'')+'>'+
     `<td data-l="التاريخ">${esc(dmy(x.d))}</td>`+
     `<td data-l="رقم السند">${esc(x.p||'')}</td>`+
@@ -837,11 +848,10 @@ const m2h=v=>'<span dir="ltr">'+m2(v)+'</span>';
 function csMeta(r){return {who:r.matched||r.customer,from:dmy(r.period.from),to:dmy(r.period.to),printed:new Date().toLocaleDateString('en-GB')}}
 function csAging(r){const a=r.aging||{};return [['لسه ما استحقش',a.current||0],['١-٣٠ يوم',a.d30||0],['٣١-٦٠ يوم',a.d60||0],['+٦٠ يوم',a.d90||0]]}
 function csPrintHtml(r){
- const m=csMeta(r),op=r.openingKnown?m2h(r.opening):'غير مسجل';
- const rem=r.openingKnown?m2h(r.totals.remaining):m2h(r.totals.remainingNoOpening);
+ const m=csMeta(r),op=csOpenTxt(r),rem=csRemTxt(r);
  const led=csLedger(r);
- const lc='<colgroup><col style="width:10%"><col style="width:9%"><col style="width:34%"><col style="width:9%"><col style="width:8%"><col style="width:10%"><col style="width:10%"><col style="width:10%"></colgroup>';
- const lrow=x=>'<tr'+(x.op?' class="op"':'')+'><td class="num">'+esc(dmy(x.d))+'</td><td class="num">'+esc(x.p||'')+'</td><td>'+esc(x.desc)+'</td><td class="num">'+((x.q===''||x.q==null)?'':nf(x.q))+'</td><td class="num">'+((x.pr===''||x.pr==null)?'':m2(x.pr))+'</td><td class="num">'+(x.dr?m2h(x.dr):'')+'</td><td class="num">'+(x.cr?m2h(x.cr):'')+'</td><td class="num'+((x.bal!==null&&x.bal<0)?' neg':'')+'">'+((x.bal===null)?'غير مسجل':m2h(x.bal))+'</td></tr>';
+ const lc='<colgroup><col style="width:9%"><col style="width:8%"><col style="width:40%"><col style="width:8%"><col style="width:7%"><col style="width:9%"><col style="width:9%"><col style="width:10%"></colgroup>';
+ const lrow=x=>'<tr'+(x.op?' class="op"':'')+'><td class="num">'+esc(dmy(x.d))+'</td><td class="num">'+esc(x.p||'')+'</td><td class="dsc"><div>'+esc(x.desc)+'</div></td><td class="num">'+((x.q===''||x.q==null)?'':nf(x.q))+'</td><td class="num">'+((x.pr===''||x.pr==null)?'':m2(x.pr))+'</td><td class="num">'+(x.dr?m2h(x.dr):'')+'</td><td class="num">'+(x.cr?m2h(x.cr):'')+'</td><td class="num'+((x.bal!==null&&x.bal<0)?' neg':'')+'">'+((x.bal===null)?(x.na||'غير مسجل'):m2h(x.bal))+'</td></tr>';
  return '<div class="pt" style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #c8102e;padding-bottom:6px;margin-bottom:8px">'+
   (csLogo()?'<img src="'+csLogo()+'" style="width:56px;height:56px;object-fit:contain">':'')+
   '<div><div style="font-size:19pt;font-weight:700">كشف حساب عميل</div><div style="font-size:10pt">فرست بلاست</div></div></div>'+
@@ -853,7 +863,7 @@ function csPrintHtml(r){
   '<div class="sec">حركة الحساب ('+(led.length-1)+')</div>'+
   '<table>'+lc+'<thead><tr class="hd"><th>التاريخ</th><th>رقم السند</th><th>البيان</th><th>الكمية</th><th>السعر</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>'+
   led.map(lrow).join('')+'</tbody></table>'+
-  '<div class="ft">فرست بلاست · كشف حساب'+(r.openingKnown?'':' · رصيد أول المدة غير مسجل لهذا العميل، والباقي محسوب من حركة الفترة فقط')+'</div>';
+  '<div class="ft">'+esc(csFootTxt(r))+(csOpenState(r)==='ok'?'':'، والباقي محسوب من حركة الفترة فقط')+'</div>';
 }
 function csPrint(){ if(!csData){$('cse').textContent='اعرض الكشف الأول';return} $('csprint').innerHTML=csPrintHtml(csData); window.print(); }
 
@@ -910,7 +920,8 @@ function csDrawPages(r,logo){
   } else y=M+118;
  }
  function totals(){
-  const op=r.openingKnown?m2(r.opening):'غير مسجل',rem=r.openingKnown?m2(r.totals.remaining):m2(r.totals.remainingNoOpening);
+  const ost=csOpenState(r),op=ost==='ok'?m2(r.opening):ost==='unsure'?'غير مؤكد':'غير مسجل',
+        rem=ost==='ok'?m2(r.totals.remaining):m2(r.totals.remainingNoOpening);
   const cells=[['رصيد أول المدة',op],['المبيعات قبل الضريبة',m2(r.totals.sales)],['الضريبة',m2(r.totals.vat)],['المبيعات بالضريبة',m2(r.totals.gross)],['التحصيلات',m2(r.totals.collections)],['الباقي',rem]];
   const cw=IW/cells.length;
   g.strokeStyle='#000';g.lineWidth=2;g.strokeRect(M,y,IW,88);
@@ -938,12 +949,12 @@ function csDrawPages(r,logo){
   const cells=[[0,dmy(x.d)],[1,x.p||''],[3,(x.q===''||x.q==null)?'':nf(x.q)],[4,(x.pr===''||x.pr==null)?'':m2(x.pr)],[5,x.dr?m2(x.dr):''],[6,x.cr?m2(x.cr):'']];
   cells.forEach(cc=>cl(cc[1],xs[cc[0]]-4,y,14,x.op,'right',xs[cc[0]]-cwd[cc[0]]+3,xs[cc[0]]-3));
   const neg=x.bal!==null&&x.bal<0;
-  cl((x.bal===null)?'غير مسجل':m2(x.bal),xs[7]-4,y,14,true,'right',xs[7]-cwd[7]+3,xs[7]-3,neg?'#c8102e':null);
+  cl((x.bal===null)?(x.na||'غير مسجل'):m2(x.bal),xs[7]-4,y,14,true,'right',xs[7]-cwd[7]+3,xs[7]-3,neg?'#c8102e':null);
   y+=hh;hline(y);
  });
  vlines(segTop,y);
  pages.forEach((p,i)=>{const c=p.getContext('2d');c.font=F(16);c.textAlign='center';c.fillStyle='#444';
-  c.fillText('فرست بلاست · كشف حساب · صفحة '+(i+1)+' من '+pages.length,W/2,H-32)});
+  c.fillText(csFootTxt(r)+(csOpenState(r)==='ok'?'':' · الباقي من حركة الفترة بس')+' · صفحة '+(i+1)+' من '+pages.length,W/2,H-32)});
  return pages.map(p=>({jpeg:csJpegBytes(p),w:p.width,h:p.height}));
 }
 function csMakePdf(){
@@ -956,12 +967,25 @@ function csMakePdf(){
   im.src=src;
  });
 }
+// اسم ملف آمن: مفيش / \ : * ? " < > | ولا رموز غريبة، ومسافات بشرطة، وأقصى 60 حرف
+const csDateTag=v=>{const t=String(v==null?'':v).trim();
+ let m=t.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m)return m[1]+'-'+m[2]+'-'+m[3];
+ m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m)return m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0');
+ const x=t.replace(/[^0-9A-Za-z]+/g,'-').replace(/^-+|-+$/g,'');
+ return x||'بدون-تاريخ'};
+const csNameTag=v=>{let t=String(v==null?'':v).replace(/[\u0000-\u001f\u007f]/g,' ');
+ t=t.replace(/[\/\\:*?"<>|]/g,' ');
+ t=t.replace(/[^\u0621-\u064A\u0660-\u0669A-Za-z0-9 \-_.]/g,' ');
+ t=t.replace(/\s+/g,' ').trim().replace(/ /g,'-');
+ t=t.replace(/-{2,}/g,'-').replace(/^[-_.]+|[-_.]+$/g,'');
+ t=t.slice(0,60).replace(/[-_.]+$/,'');
+ return t||'عميل'};
 async function csWhatsApp(){
  if(!csData){$('cse').textContent='اعرض الكشف الأول';return}
  $('cse').textContent='';$('cswa').disabled=true;$('cswa').textContent='جاري تجهيز PDF...';
  try{
   const blob=await csMakePdf();
-  const nm='كشف-حساب-'+(csData.matched||csData.customer)+'-'+(csData.period.from||'')+'.pdf';
+  const nm='كشف-حساب-'+csNameTag(csData.matched||csData.customer)+'-'+csDateTag(csData.period.from)+'-'+csDateTag(csData.period.to)+'.pdf';
   const file=new File([blob],nm,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
    try{await navigator.share({files:[file],title:'كشف حساب '+(csData.matched||csData.customer)})}
