@@ -393,7 +393,7 @@ async function loadProducts(force){const c=store.get('fp_products');
  if(!force&&c){try{const o=JSON.parse(c);if(Date.now()-o.t<600000){products=o.p;renderProducts();return}}catch(e){}}
  products=await backend.products();store.set('fp_products',JSON.stringify({t:Date.now(),p:products}));renderProducts();updateDesc()}
 // ---------- فهرس الأوردرات: بيتحفظ على الجهاز، والاستعلام بيطابق محلياً من غير نداء سيرفر
-const IDX_KEY='fp_idx',IDX_TTL=300000;   // ٥ دقايق
+const IDX_KEY='fp_idx',IDX_TTL=120000;   // دقيقتين
 let idx=null,idxAt=0,idxMoney=false,idxMore=false;
 function idxRead(){try{const c=store.get(IDX_KEY);if(!c)return null;const o=JSON.parse(c);return o&&o.rows&&o.rows.length?o:null}catch(e){return null}}
 function idxCached(){if(idx)return idx;const o=idxRead();if(!o||(o.u&&me&&o.u!==me.username))return null;idx=o.rows;idxAt=o.t||0;idxMoney=!!o.money;idxMore=!!o.more;return idx}
@@ -622,7 +622,9 @@ async function openWh(){if(!whCan())return;
  if(!$('wdate').value)$('wdate').value=ymd(new Date());
  whTypeUi();
  try{await loadWhProducts(false)}catch(e){$('we').textContent=msg(e)}
- whRecent()}
+ whRecent();
+ // الفهرس بيتحدث في الخلفية لو عدّى عليه أكتر من دقيقة، وبعدها يعيد الاستعلام لو فيه رقم مكتوب
+ if(!idx||Date.now()-idxAt>60000)loadIndex(true).then(()=>{if($('won').value.trim()&&!whEdit)whLoadOrder()}).catch(()=>{})}
 async function whRecent(){$('wlist').innerHTML='<div class="empty">جاري التحميل...</div>';$('whc').textContent='';
  try{const r=await backend.warehouseRecent(whType,20);whRender(r)}catch(e){$('wlist').innerHTML='<div class="empty">'+esc(msg(e))+'</div>'}}
 function whRender(r){const items=r.items||[];whItems=items;const ed=!!me&&me.role==='admin';$('whc').textContent=(items.length?items.length+' آخر حركة':'مفيش حركات')+' · '+r.tab;
@@ -692,7 +694,8 @@ async function openFind(){
  try{await loadIndex(false)}catch(e){}
  $('fmeta').textContent=(idx?fmt(idx.length):'0')+' بند على الجهاز';
  $('fout').innerHTML='<div class="empty">اكتب رقم الأوردر فوق.</div>';
- if($('fq').value.trim())findGo(false)}
+ if($('fq').value.trim())findGo(false);
+ if(Date.now()-idxAt>60000)loadIndex(true).then(()=>{if($('fq').value.trim())findGo(false)}).catch(()=>{})}
 async function findGo(force){
  const q=$('fq').value.trim().toUpperCase();
  if(!q){$('fout').innerHTML='<div class="empty">اكتب رقم الأوردر فوق.</div>';return}
