@@ -163,7 +163,7 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 }
 
 /* ---------- الشاشة الرئيسية (اختر القسم) ---------- */
-.home{max-width:760px;margin:0 auto}
+.home{max-width:1040px;margin:0 auto}
 .home h2.pick{font-size:15px;font-weight:600;color:var(--muted);margin:2px 4px 6px}
 .sec{font-size:13px;font-weight:700;color:var(--accent);margin:12px 4px 6px}
 .sumcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin:0 0 8px;box-shadow:var(--shadow)}
@@ -183,6 +183,7 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
   box-shadow:var(--shadow);cursor:pointer;font:inherit;font-size:16px;font-weight:700}
 .card .ic{font-size:42px;line-height:1}
 .card .ic svg{width:54px;height:54px;display:block;margin:0 auto}
+.card[hidden]{display:none!important}
 .card:active{transform:scale(.98)}
 .card .bdg{position:absolute;top:10px;left:10px;background:var(--danger);color:#fff;border-radius:999px;font-size:12px;font-weight:700;
   min-width:22px;height:22px;padding:0 6px;display:flex;align-items:center;justify-content:center}
@@ -255,14 +256,10 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 <button type="button" class="card" data-t="pcs"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><rect x="13" y="9" width="22" height="30" rx="3.4" fill="#2b2b30"/><rect x="13" y="9" width="22" height="8" rx="3.4" fill="#c8102e"/><rect x="18" y="21.5" width="12" height="2.6" rx="1.3" fill="#fff"/><rect x="18" y="27" width="12" height="2.6" rx="1.3" fill="#fff"/><rect x="18" y="32.5" width="7.5" height="2.6" rx="1.3" fill="#fff"/></svg></span>كشف حساب عميل</button>
 </div>
 </div>
-<div id="findsec"><div class="sec">الاستعلام</div><div class="cards">
+<div id="qsec"><div class="sec">الاستعلام والمخازن</div><div class="cards">
 <button type="button" class="card" data-t="pf"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><circle cx="21" cy="21" r="11" fill="none" stroke="#2b2b30" stroke-width="4.4"/><path d="M29.5 29.5L38.5 38.5" stroke="#c8102e" stroke-width="5" stroke-linecap="round"/></svg></span>استعلام برقم الأوردر</button>
-</div></div>
-<div id="whsec" hidden><div class="sec">المخازن</div><div class="cards">
-<button type="button" class="card" data-t="pwh"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><path d="M8 39V20.5L24 11l16 9.5V39z" fill="#2b2b30"/><path d="M24 11l16 9.5H8z" fill="#c8102e"/><rect x="18.5" y="27" width="11" height="12" rx="1.6" fill="#f7f7f8"/><rect x="21" y="30" width="6" height="2.2" rx="1.1" fill="#c8102e"/></svg></span>المخازن</button>
-</div></div>
-<div id="stsec" hidden><div class="sec">المخزون</div><div class="cards">
-<button type="button" class="card" data-t="pst"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><path d="M24 8.5l15.5 7.8L24 24.1 8.5 16.3z" fill="#c8102e"/><path d="M8.5 23.5L24 31.3l15.5-7.8" stroke="#2b2b30" stroke-width="4.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.5 31.5L24 39.3l15.5-7.8" stroke="#2b2b30" stroke-width="4.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg></span>أرصدة المخزون</button>
+<button type="button" class="card" data-t="pwh" hidden><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><path d="M8 39V20.5L24 11l16 9.5V39z" fill="#2b2b30"/><path d="M24 11l16 9.5H8z" fill="#c8102e"/><rect x="18.5" y="27" width="11" height="12" rx="1.6" fill="#f7f7f8"/><rect x="21" y="30" width="6" height="2.2" rx="1.1" fill="#c8102e"/></svg></span>المخازن</button>
+<button type="button" class="card" data-t="pst" hidden><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><path d="M24 8.5l15.5 7.8L24 24.1 8.5 16.3z" fill="#c8102e"/><path d="M8.5 23.5L24 31.3l15.5-7.8" stroke="#2b2b30" stroke-width="4.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M8.5 31.5L24 39.3l15.5-7.8" stroke="#2b2b30" stroke-width="4.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg></span>أرصدة المخزون</button>
 </div></div>
 <div id="adm" hidden><div class="sec">الإدارة</div><div class="cards">
 <button type="button" class="card" data-t="pu"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="1" y="1" width="46" height="46" rx="13" fill="#fde8ea"/><circle cx="31" cy="18" r="5.6" fill="#c8102e"/><path d="M21.5 38a9.8 9.8 0 0 1 19 0z" fill="#c8102e"/><circle cx="17" cy="16.5" r="6.4" fill="#2b2b30"/><path d="M5 38a12 12 0 0 1 24 0z" fill="#2b2b30"/></svg></span>المستخدمين</button>
@@ -422,6 +419,7 @@ const backend={
 /*BACKEND_END*/
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plain=s=>String(s??'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();   // بعض خلايا الشيت فيها HTML ملزوق
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const nf=n=>{const t=fmt(n);return /^-/.test(t)?'<span dir="ltr">'+t+'</span>':t};
 const money=v=>(v===null||v===undefined||v==='')?'—':fmt(v);   // سعر مش متسجل يظهر شرطة، مش صفر
@@ -467,6 +465,7 @@ async function refreshBadge(){if(!me||me.role!=='admin')return;try{const r=await
 function renderHome(){let c=0,r=0,noP=0;for(const o of orders){if(o.total===null||o.total===undefined){noP++;continue}const t=Number(o.total)||0;if(o.cash)c+=t;else r+=t}
   $('sc').textContent=fmt(c);$('sr').textContent=fmt(r);$('st').textContent=fmt(c+r);
   $('sn').textContent=orders.length?('محسوبة من آخر '+orders.length+' بند'+(noP?(' · '+noP+' بند من غير سعر مسجل مش داخلين في المجموع'):'')):''}
+const qc=t=>document.querySelector('#qsec .card[data-t="'+t+'"]');
 function goHome(){$('home').hidden=false;$('backbar').hidden=true;$('views').hidden=true;scrollTo(0,0);renderHome()}
 function openSec(t,m){const b=document.querySelector('.tabs button[data-t="'+t+'"]');if(!b)return;b.click();
   if(t==='po'){m=m||'list';if(m==='new'&&(editing||reqMode)){endEdit()}if(m==='new')$('fo').textContent=$('fe').textContent='';poView(m)}
@@ -478,8 +477,8 @@ async function enter(u){me=u;cacheOwner(u.username);const acc=accessOf(u),adm=ac
  $('who').textContent=u.username;$('tu').hidden=!adm;$('te').hidden=!adm;$('tt').hidden=!adm;$('adm').hidden=!adm;
  $('ordsec').hidden=store;                       // المخازن: مفيش أي قسم أوردرات ولا مبالغ
  $('count').hidden=store;
- $('twh').hidden=!(adm||store);$('whsec').hidden=!(adm||store);
- $('tst').hidden=!(adm||store||sales);$('stsec').hidden=!(adm||store||sales);
+ $('twh').hidden=!(adm||store);qc('pwh').hidden=!(adm||store);
+ $('tst').hidden=!(adm||store||sales);qc('pst').hidden=!(adm||store||sales);
  $('tcnt').hidden=!adm;
  // المخازن: تابات الأوردرات والمنتجات مش موجودة أصلاً
  const hideForStore=['po','pp','pcust','pu','pe','pt','pb','pcs'];
@@ -793,8 +792,8 @@ function csLedger(r){
  const rows=[];
  const drv=s=>(s.grossRaw===null||s.grossRaw===undefined)?s.gross:s.grossRaw;
  const crv=c=>(c.amountRaw===null||c.amountRaw===undefined)?c.amount:c.amountRaw;
- (r.sales||[]).forEach(s=>rows.push({t:0,d:s.date,p:s.permit,on:s.on,desc:(s.code?String(s.code)+' · ':'')+(s.desc||''),q:s.qty,pr:s.price,dr:Number(drv(s))||0,cr:0}));
- (r.collections||[]).forEach(c=>rows.push({t:1,d:c.date,p:c.permit,on:'',desc:(c.note||'تحصيل'),q:'',pr:'',dr:0,cr:Number(crv(c))||0}));
+ (r.sales||[]).forEach(s=>rows.push({t:0,d:s.date,p:plain(s.permit),on:s.on,desc:plain((s.code?String(s.code)+' · ':'')+(s.desc||'')),q:s.qty,pr:s.price,dr:Number(drv(s))||0,cr:0}));
+ (r.collections||[]).forEach(c=>rows.push({t:1,d:c.date,p:plain(c.permit),on:'',desc:plain(c.note||'تحصيل'),q:'',pr:'',dr:0,cr:Number(crv(c))||0}));
  rows.sort((a,b)=>{if(a.d!==b.d)return a.d<b.d?-1:1;if(a.t!==b.t)return a.t-b.t;return String(a.p||'').localeCompare(String(b.p||''),'en',{numeric:true})});
  // الرصيد بيتجمع بالقيمة الكاملة قبل التقريب، والتقريب للعرض بس، عشان آخر سطر يطابق خانة الباقي
  // لو الافتتاحي غير مؤكد: العمود يبدأ من صفر ويتجمع من حركة الفترة بس
@@ -827,8 +826,8 @@ function csRender(r){csData=r;$('cspr').hidden=false;$('cswa').hidden=false;
    const neg=x.bal!==null&&x.bal<0, bc=x.bal===null?(x.na||'غير مسجل'):m2h(x.bal);
    return '<tr'+(x.op?' style="background:#f4f4f4;font-weight:700"':'')+'>'+
     `<td data-l="التاريخ">${esc(dmy(x.d))}</td>`+
-    `<td data-l="رقم السند">${esc(x.p||'')}</td>`+
-    `<td data-l="البيان">${esc(x.desc)}</td>`+
+    `<td data-l="رقم السند">${esc(plain(x.p||''))}</td>`+
+    `<td data-l="البيان">${esc(plain(x.desc))}</td>`+
     `<td data-l="الكمية">${(x.q===''||x.q==null)?'':nf(x.q)}</td>`+
     `<td data-l="السعر">${(x.pr===''||x.pr==null)?'':money(x.pr)}</td>`+
     `<td data-l="مدين">${x.dr?m2(x.dr):''}</td>`+
@@ -851,7 +850,7 @@ function csPrintHtml(r){
  const m=csMeta(r),op=csOpenTxt(r),rem=csRemTxt(r);
  const led=csLedger(r);
  const lc='<colgroup><col style="width:9%"><col style="width:8%"><col style="width:40%"><col style="width:8%"><col style="width:7%"><col style="width:9%"><col style="width:9%"><col style="width:10%"></colgroup>';
- const lrow=x=>'<tr'+(x.op?' class="op"':'')+'><td class="num">'+esc(dmy(x.d))+'</td><td class="num">'+esc(x.p||'')+'</td><td class="dsc"><div>'+esc(x.desc)+'</div></td><td class="num">'+((x.q===''||x.q==null)?'':nf(x.q))+'</td><td class="num">'+((x.pr===''||x.pr==null)?'':m2(x.pr))+'</td><td class="num">'+(x.dr?m2h(x.dr):'')+'</td><td class="num">'+(x.cr?m2h(x.cr):'')+'</td><td class="num'+((x.bal!==null&&x.bal<0)?' neg':'')+'">'+((x.bal===null)?(x.na||'غير مسجل'):m2h(x.bal))+'</td></tr>';
+ const lrow=x=>'<tr'+(x.op?' class="op"':'')+'><td class="num">'+esc(dmy(x.d))+'</td><td class="num">'+esc(plain(x.p||''))+'</td><td class="dsc"><div>'+esc(plain(x.desc))+'</div></td><td class="num">'+((x.q===''||x.q==null)?'':nf(x.q))+'</td><td class="num">'+((x.pr===''||x.pr==null)?'':m2(x.pr))+'</td><td class="num">'+(x.dr?m2h(x.dr):'')+'</td><td class="num">'+(x.cr?m2h(x.cr):'')+'</td><td class="num'+((x.bal!==null&&x.bal<0)?' neg':'')+'">'+((x.bal===null)?(x.na||'غير مسجل'):m2h(x.bal))+'</td></tr>';
  return '<div class="pt" style="display:flex;align-items:center;gap:14px;border-bottom:2px solid #c8102e;padding-bottom:6px;margin-bottom:8px">'+
   (csLogo()?'<img src="'+csLogo()+'" style="width:56px;height:56px;object-fit:contain">':'')+
   '<div><div style="font-size:19pt;font-weight:700">كشف حساب عميل</div><div style="font-size:10pt">فرست بلاست</div></div></div>'+
@@ -897,7 +896,7 @@ function csDrawPages(r,logo){
  const F=(sz,b)=>((b?'bold ':'')+sz+'px Tahoma,"Segoe UI",Arial,sans-serif');
  function newPage(){cv=document.createElement('canvas');cv.width=W;cv.height=H;g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push(cv);y=M;segTop=y}
  function txt(s,x,yy,sz,b,al){g.font=F(sz,b);g.textAlign=al||'right';g.fillStyle='#000';g.fillText(String(s==null?'':s),x,yy)}
- function cl(s,x,yy,sz,b,al,L,R2,col){g.save();g.beginPath();g.rect(L,yy-sz-3,Math.max(4,R2-L),sz+10);g.clip();g.font=F(sz,b);g.textAlign=al||'right';g.fillStyle=col||'#000';g.fillText(String(s==null?'':s),x,yy);g.restore()}
+ function cl(s,x,yy,sz,b,al,L,R2,col){g.save();g.beginPath();g.rect(L,yy-sz-3,Math.max(4,R2-L),sz+10);g.clip();g.font=F(sz,b);g.textAlign=al||'right';g.fillStyle=col||'#000';g.fillText(plain(s),x,yy);g.restore()}
  function hline(yy){g.strokeStyle='#888';g.lineWidth=1;g.beginPath();g.moveTo(M,yy);g.lineTo(W-M,yy);g.stroke()}
  function band(yy,hh){g.fillStyle='#e9e9e9';g.fillRect(M,yy,W-2*M,hh);g.fillStyle='#000'}
  const COLS=[['التاريخ',.10],['رقم السند',.09],['البيان',.34],['الكمية',.09],['السعر',.08],['مدين',.10],['دائن',.10],['الرصيد',.10]];
