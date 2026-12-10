@@ -212,6 +212,7 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 <main id="app" hidden>
 <div id="home" class="home">
 <h2 class="pick">اختر القسم</h2>
+<div id="ordsec">
 <div class="sec">الأوردرات</div>
 <div class="sumcard"><div class="sumh"><b>ملخص الأوردرات</b><a id="sumgo">عرض التفاصيل ‹</a></div>
 <div class="stats"><div class="stat"><span>كاش</span><b class="g" id="sc">0</b></div><div class="stat"><span>آجل</span><b class="r" id="sr">0</b></div><div class="stat"><span>الإجمالي</span><b id="st">0</b></div></div>
@@ -221,6 +222,7 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 <button type="button" class="card" data-t="po" data-m="list"><span class="ic">📦</span>الأوردرات</button>
 <button type="button" class="card" data-t="pp"><span class="ic">🏷️</span>المنتجات</button>
 <button type="button" class="card" data-t="pcust"><span class="ic">🧑‍💼</span>منتجات العميل</button>
+</div>
 </div>
 <div id="whsec" hidden><div class="sec">المخازن</div><div class="cards">
 <button type="button" class="card" data-t="pwh"><span class="ic">🏬</span>المخازن</button>
@@ -274,7 +276,7 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 <small>الرصيد من تاب الرصيد في شيت Products Store 2026 زي ما هو. اضغط على أي صنف تشوف كارت الصنف: كل حركاته والرصيد بعد كل حركة.</small>
 <div class="bar" style="margin-top:10px"><input id="stq" placeholder="بحث بالكود أو اسم الصنف"><button id="strf" type="button" class="g">تحديث</button><span id="stc"></span></div>
 <div class="stats" style="margin:12px 0"><div class="stat"><span>أصناف</span><b id="stn">0</b></div><div class="stat"><span>رصيد سالب</span><b class="r" id="stneg">0</b></div><div class="stat"><span>إجمالي الأرصدة</span><b id="stsum">0</b></div></div>
-<div class="rf" id="stf"><button type="button" data-f="all" class="on">الكل</button><button type="button" data-f="neg">رصيد سالب</button><button type="button" data-f="zero">صفر</button><button type="button" data-f="pos">فيه رصيد</button></div>
+<div class="rf" id="stf"><button type="button" data-f="moved" class="on">فيها حركة</button><button type="button" data-f="pos">فيه رصيد</button><button type="button" data-f="neg">رصيد سالب</button><button type="button" data-f="zero">صفر</button><button type="button" data-f="all">الكل</button></div>
 <div class="err" id="ste"></div>
 <div id="stlist"><div class="empty">جاري التحميل...</div></div>
 <div id="stcard" hidden></div>
@@ -310,7 +312,7 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 <div id="pu" hidden><form id="uf"><h2>مستخدم جديد</h2><div class="grid">
 <label>اسم المستخدم (إنجليزي)<input name="username" required autocomplete="off"></label>
 <label>كلمة السر (6 حروف أو أكتر)<input name="password" type="password" required autocomplete="new-password"></label>
-<label>الصلاحية<select name="role"><option value="user">مستخدم</option><option value="admin">أدمن</option></select></label>
+<label>الدور<select name="access"><option value="sales">مبيعات (أوردرات + مخزون)</option><option value="store">مخازن (المخازن + المخزون)</option><option value="admin">أدمن (كله)</option></select></label>
 <label>حرف المبيعات (SALES)<select name="sales" id="salesSel"><option value="">بدون</option><option value="Y">Y - آية</option><option value="R">R - ريم</option><option value="S">S - سليمان</option><option value="N">N - ناجي</option><option value="A">A</option><option value="E">E</option><option value="__other">حرف تاني…</option></select></label><label id="salesOtherBox" hidden>الحرف (A-Z)<input name="salesOther" id="salesOther" maxlength="1" placeholder="A" style="text-transform:uppercase" autocomplete="off"></label></div>
 <div class="err" id="ue"></div><button>إضافة</button></form>
 <section><div class="wrap"><table><thead><tr><th>المستخدم</th><th>الصلاحية</th><th>المبيعات</th><th>الحالة</th><th></th></tr></thead><tbody id="urows"></tbody></table></div></section></div>
@@ -362,7 +364,7 @@ const backend={
  warehouseRecent:(type,limit)=>call('warehouseRecent',{type,limit:limit||20}),
  warehouseEdit:m=>call('warehouseEdit',m),
  orderLines:on=>call('orderLines',{on}),
- async stockBalances(){return (await call('stockBalances')).items},
+ async stockBalances(all){const r=await call('stockBalances',{all:!!all});const rows=r.rows||[];return {items:rows.map(a=>({code:a[0],desc:a[1],opening:a[2],in:a[3],sret:a[4],pret:a[5],out:a[6],balance:a[7]})),meta:r.meta||{}}},
  stockCard:code=>call('stockCard',{code}),
  countSave:items=>call('countSave',{items}),
  countSessions:()=>call('countSessions')
@@ -398,10 +400,23 @@ function openSec(t,m){const b=document.querySelector('.tabs button[data-t="'+t+'
   $('home').hidden=true;$('views').hidden=false;$('backbar').hidden=false;
   $('bt').textContent=t==='po'?(m==='new'?'أوردر جديد':'قائمة الأوردرات'):SEC_TITLES[t];
   scrollTo(0,0);history.pushState({sec:t},'')}
-async function enter(u){me=u;$('who').textContent=u.username;$('tu').hidden=u.role!=='admin';$('te').hidden=u.role!=='admin';$('tt').hidden=u.role!=='admin';$('adm').hidden=u.role!=='admin';const wh=u.role==='admin'||u.warehouse===true,stk=u.role==='admin'||u.stock===true,adm=u.role==='admin';
- $('twh').hidden=!wh;$('whsec').hidden=!wh;$('tst').hidden=!stk;$('stsec').hidden=!stk;$('tcnt').hidden=!adm;goHome();show('app');
- await Promise.all([loadProducts(false).catch(()=>{}),loadOrders()]);if(u.role==='admin'){loadUsers();refreshBadge()}
- clearInterval(timer);timer=setInterval(()=>{if(!document.hidden){loadOrders();refreshBadge()}},45000)}
+const accessOf=u=>u.access||(u.role==='admin'?'admin':(u.warehouse===true?'store':'sales'));
+async function enter(u){me=u;const acc=accessOf(u),adm=acc==='admin',store=acc==='store',sales=acc==='sales';
+ $('who').textContent=u.username;$('tu').hidden=!adm;$('te').hidden=!adm;$('tt').hidden=!adm;$('adm').hidden=!adm;
+ $('ordsec').hidden=store;                       // المخازن: مفيش أي قسم أوردرات ولا مبالغ
+ $('count').hidden=store;
+ $('twh').hidden=!(adm||store);$('whsec').hidden=!(adm||store);
+ $('tst').hidden=!(adm||store||sales);$('stsec').hidden=!(adm||store||sales);
+ $('tcnt').hidden=!adm;
+ // المخازن: تابات الأوردرات والمنتجات مش موجودة أصلاً
+ const hideForStore=['po','pp','pcust','pu','pe','pt','pb'];
+ document.querySelectorAll('.tabs button').forEach(b=>{if(hideForStore.indexOf(b.dataset.t)>=0)b.hidden=store});
+ show('app');
+ if(store){await loadWhProducts(false).catch(()=>{});openSec('pwh');}
+ else{goHome();await Promise.all([loadProducts(false).catch(()=>{}),loadOrders()]);}
+ if(adm){loadUsers();refreshBadge()}
+ clearInterval(timer);
+ if(!store)timer=setInterval(()=>{if(!document.hidden){loadOrders();refreshBadge()}},45000)}
 (async()=>{try{const u=await backend.me();u?enter(u):toLogin()}catch(e){$('boot').innerHTML='<div class="box err">'+esc(msg(e))+' <button onclick="location.reload()">إعادة المحاولة</button></div>'}})();
 $('lf').onsubmit=async e=>{e.preventDefault();$('le').textContent='';$('lb').disabled=true;const b=Object.fromEntries(new FormData(e.target));
  try{enter(await backend.login(b.username.trim().toLowerCase(),b.password))}catch(x){$('le').textContent=msg(x)}finally{$('lb').disabled=false}};
@@ -468,18 +483,19 @@ $('cf').onsubmit=async e=>{e.preventDefault();const q=$('cq').value.trim();$('ce
 const SALES_NAMES={Y:'آية',R:'ريم',S:'سليمان',N:'ناجي'};
 const salesLabel=v=>{v=String(v||'').toUpperCase();return v?(SALES_NAMES[v]?v+' - '+SALES_NAMES[v]:v):''};
 $('salesSel').onchange=()=>{$('salesOtherBox').hidden=$('salesSel').value!=='__other';if(!$('salesOtherBox').hidden)$('salesOther').focus()};
-function renderUsers(){$('urows').innerHTML=users.sort((a,b)=>a.username.localeCompare(b.username)).map(u=>`<tr><td>${esc(u.username)}</td><td>${u.role==='admin'?'أدمن':'مستخدم'}${u.warehouse?' · مخازن':''}${u.stock?' · أرصدة':''}</td><td>${esc(salesLabel(u.sales)||'—')}</td><td>${u.disabled?'متعطّل':'شغّال'}</td><td><button class="s" data-wh="${esc(u.username)}">${u.warehouse?'شيل المخازن':'المخازن'}</button> <button class="s" data-st="${esc(u.username)}">${u.stock?'شيل الأرصدة':'الأرصدة'}</button> <button class="s" data-sl="${esc(u.username)}">الحرف</button>${u.username===me.username?'':` <button class="s" data-tg="${esc(u.username)}">${u.disabled?'تفعيل':'تعطيل'}</button> <button class="s" data-rl="${esc(u.username)}">${u.role==='admin'?'خليه مستخدم':'خليه أدمن'}</button> <button class="s" data-rp="${esc(u.username)}">كلمة سر جديدة</button> <button class="s" data-du="${esc(u.username)}">حذف</button>`}</td></tr>`).join('')}
+function renderUsers(){const ACCESS_AR={admin:'أدمن',sales:'مبيعات',store:'مخازن'};
+$('urows').innerHTML=users.sort((a,b)=>a.username.localeCompare(b.username)).map(u=>{const acc=accessOf(u);
+ return `<tr><td>${esc(u.username)}</td><td><select class="urole" data-u="${esc(u.username)}"${u.username===me.username?' disabled':''}>${['admin','sales','store'].map(k=>`<option value="${k}"${k===acc?' selected':''}>${ACCESS_AR[k]}</option>`).join('')}</select></td><td>${esc(salesLabel(u.sales)||'—')}</td><td>${u.disabled?'متعطّل':'شغّال'}</td><td><button class="s" data-sl="${esc(u.username)}">الحرف</button>${u.username===me.username?'':` <button class="s" data-tg="${esc(u.username)}">${u.disabled?'تفعيل':'تعطيل'}</button> <button class="s" data-rp="${esc(u.username)}">كلمة سر جديدة</button> <button class="s" data-du="${esc(u.username)}">حذف</button>`}</td></tr>`}).join('')}
+$('urows').onchange=async e=>{const sel=e.target.closest('select.urole');if(!sel)return;
+ try{await backend.updateUser(sel.dataset.u,{access:sel.value});loadUsers()}catch(x){alert(msg(x));loadUsers()}};
 $('uf').onsubmit=async e=>{e.preventDefault();$('ue').textContent='';const b=Object.fromEntries(new FormData(e.target));b.username=b.username.trim().toLowerCase();
  if(!/^[a-z0-9._-]{3,30}$/.test(b.username)||b.password.length<6){$('ue').textContent='الاسم إنجليزي (3 حروف أو أكتر) وكلمة السر 6 حروف أو أكتر';return}
  if(b.sales==='__other'){const l=String(b.salesOther||'').trim().toUpperCase();if(!/^[A-Z]$/.test(l)){$('ue').textContent='اكتب حرف واحد من A-Z';return}b.sales=l}
  delete b.salesOther;
  try{await backend.createUser(b);e.target.reset();$('salesOtherBox').hidden=true;loadUsers()}catch(x){$('ue').textContent=msg(x)}};
-$('urows').onclick=async e=>{const d=e.target.dataset,n=d.tg||d.rl||d.rp||d.du||d.sl||d.wh||d.st,u=users.find(x=>x.username===n);if(!u)return;
- try{if(d.wh){await backend.updateUser(n,{warehouse:!u.warehouse});loadUsers();return}
-  if(d.st){await backend.updateUser(n,{stock:!u.stock});loadUsers();return}
-  if(d.sl){const v=prompt('حرف المبيعات لـ '+n+' (حرف واحد A-Z، سيبه فاضي لو مفيش)',u.sales||'');if(v===null)return;const l=String(v).trim().toUpperCase();if(l&&!/^[A-Z]$/.test(l)){alert('حرف واحد بس من A-Z');return}await backend.updateUser(n,{sales:l});loadUsers();return}
+$('urows').onclick=async e=>{const d=e.target.dataset,n=d.tg||d.rp||d.du||d.sl,u=users.find(x=>x.username===n);if(!u)return;
+ try{if(d.sl){const v=prompt('حرف المبيعات لـ '+n+' (حرف واحد A-Z، سيبه فاضي لو مفيش)',u.sales||'');if(v===null)return;const l=String(v).trim().toUpperCase();if(l&&!/^[A-Z]$/.test(l)){alert('حرف واحد بس من A-Z');return}await backend.updateUser(n,{sales:l});loadUsers();return}
   if(d.tg)await backend.updateUser(n,{disabled:!u.disabled});
-  if(d.rl)await backend.updateUser(n,{role:u.role==='admin'?'user':'admin'});
   if(d.rp){const p=prompt('كلمة السر الجديدة لـ '+n+' (6 حروف أو أكتر)');if(!p)return;await backend.resetPassword(n,p);alert('اتغيرت')}
   if(d.du&&confirm('تمسح المستخدم؟ أوردراته القديمة هتفضل في الشيت.'))await backend.deleteUser(n);
   loadUsers()}catch(x){alert(msg(x))}};
@@ -625,23 +641,30 @@ function whPickLine(i){const r=whOrder;if(!r||!r.lines[i])return;const l=r.lines
  const ch=$('wchange');if(ch)ch.onclick=()=>whRenderOrder()}
 $('won').onchange=()=>{if(!whEdit)whLoadOrder()};
 // ---------- أرصدة المخزون + كارت الصنف
-let stItems=[],stFilter='all',whEdit=null,whItems=[];
-const stCan=()=>!!me&&(me.role==='admin'||me.stock===true);
-async function loadStock(force){const c=store.get('fp_stock');
- if(!force&&c){try{const o=JSON.parse(c);if(Date.now()-o.t<300000&&stItems.length){return stItems}}catch(e){}}
- stItems=await backend.stockBalances();store.set('fp_stock',JSON.stringify({t:Date.now(),p:stItems.length}));return stItems}
+let stItems=[],stAll=null,stMeta={},stFilter='moved',whEdit=null,whItems=[];
+const stCan=()=>!!me&&['admin','store','sales'].indexOf(accessOf(me))>=0;
+const stMoved=x=>!!(x.opening||x.in||x.out||x.sret||x.pret||x.balance);
+// الشاشة بتفتح على اللي ليه حركة بس؛ "الكل" بيجيب الـ2098 عند الطلب
+async function loadStock(force,all){
+ if(all){if(stAll&&!force)return stAll;const r=await backend.stockBalances(true);stAll=r.items;return stAll}
+ const c=store.get('fp_stock');
+ if(!force&&c){try{const o=JSON.parse(c);if(Date.now()-o.t<300000&&stItems.length){stMeta=o.m||stMeta;return stItems}}catch(e){}}
+ const r=await backend.stockBalances(false);stItems=r.items;stMeta=r.meta||{};
+ store.set('fp_stock',JSON.stringify({t:Date.now(),p:stItems.length,m:stMeta}));return stItems}
 async function openStock(){if(!stCan())return;
  $('stcard').hidden=true;$('stlist').hidden=false;$('ste').textContent='';$('stlist').innerHTML='<div class="empty">جاري التحميل...</div>';
  try{await loadStock(false);renderStock()}catch(e){$('stlist').innerHTML='';$('ste').textContent=msg(e)}}
 function renderStock(){
  const q=$('stq').value.trim().toUpperCase();
- let l=stItems.filter(x=>!q||(x.code+' '+x.desc).toUpperCase().includes(q));
- if(stFilter==='neg')l=l.filter(x=>x.balance<0);else if(stFilter==='zero')l=l.filter(x=>!x.balance);else if(stFilter==='pos')l=l.filter(x=>x.balance>0);
- l=l.slice().sort((a,b)=>stFilter==='all'?a.code.localeCompare(b.code):a.balance-b.balance);
- $('stn').textContent=fmt(stItems.length);
+ const src=(stFilter==='all'||stFilter==='zero')?(stAll||stItems):stItems;
+ let l=src.filter(x=>!q||(x.code+' '+x.desc).toUpperCase().includes(q));
+ if(stFilter==='moved')l=l.filter(stMoved);else if(stFilter==='neg')l=l.filter(x=>x.balance<0);else if(stFilter==='zero')l=l.filter(x=>!stMoved(x));else if(stFilter==='pos')l=l.filter(x=>x.balance>0);
+ l=l.slice().sort((a,b)=>(stFilter==='all'||stFilter==='moved')?a.code.localeCompare(b.code):a.balance-b.balance);
+ const total=stMeta.total||stItems.length;
+ $('stn').textContent=fmt(total);
  $('stneg').textContent=fmt(stItems.filter(x=>x.balance<0).length);
  $('stsum').textContent=fmt(stItems.reduce((s,x)=>s+(Number(x.balance)||0),0));
- $('stc').textContent=l.length+' صنف';
+ $('stc').textContent=l.length+' صنف'+(stFilter==='moved'?' فيها حركة':'')+' من '+total;
  if(!l.length){$('stlist').innerHTML='<div class="empty">مفيش نتايج.</div>';return}
  const cap=300;
  $('stlist').innerHTML='<div class="wrap rtable"><table><thead><tr><th>الكود</th><th>البيان</th><th>أول المدة</th><th>وارد</th><th>منصرف</th><th>مرتجع مبيعات</th><th>مرتجع مشتريات</th><th>الرصيد</th></tr></thead><tbody>'+
@@ -649,7 +672,9 @@ function renderStock(){
   '</tbody></table></div>'+(l.length>cap?`<small>وفي ${fmt(l.length-cap)} صنف كمان مش ظاهرين، استخدم البحث.</small>`:'')}
 $('stq').oninput=renderStock;
 $('strf').onclick=()=>openStock();
-$('stf').onclick=e=>{const b=e.target.closest('button');if(!b)return;stFilter=b.dataset.f;document.querySelectorAll('#stf button').forEach(x=>x.classList.toggle('on',x===b));renderStock()};
+$('stf').onclick=async e=>{const b=e.target.closest('button');if(!b)return;stFilter=b.dataset.f;document.querySelectorAll('#stf button').forEach(x=>x.classList.toggle('on',x===b));
+ if((stFilter==='all'||stFilter==='zero')&&!stAll){$('stlist').innerHTML='<div class="empty">جاري تحميل كل الأصناف...</div>';try{await loadStock(true,true)}catch(x){$('ste').textContent=msg(x)}}
+ renderStock()};
 $('stlist').onclick=e=>{const tr=e.target.closest('tr[data-sc]');if(tr)stShow(tr.dataset.sc)};
 async function stShow(code){$('stlist').hidden=true;$('stcard').hidden=false;
  $('stcard').innerHTML='<div class="empty">جاري تحميل كارت الصنف...</div>';
@@ -668,9 +693,9 @@ async function stShow(code){$('stlist').hidden=true;$('stcard').hidden=false;
 let cnVals={};
 async function openCount(){if(!me||me.role!=='admin')return;
  $('cne').textContent='';$('cno').textContent='';$('cnlist').innerHTML='<div class="empty">جاري التحميل...</div>';
- try{await loadStock(false);renderCount();loadSessions()}catch(e){$('cnlist').innerHTML='';$('cne').textContent=msg(e)}}
+ try{await loadStock(true,true);renderCount();loadSessions()}catch(e){$('cnlist').innerHTML='';$('cne').textContent=msg(e)}}
 function renderCount(){const q=$('cnq').value.trim().toUpperCase();
- let l=stItems.filter(x=>!q||(x.code+' '+x.desc).toUpperCase().includes(q)).slice(0,200);
+ let l=(stAll||stItems).filter(x=>!q||(x.code+' '+x.desc).toUpperCase().includes(q)).slice(0,200);
  $('cnc').textContent=l.length+' صنف';
  if(!l.length){$('cnlist').innerHTML='<div class="empty">مفيش نتايج.</div>';return}
  $('cnlist').innerHTML='<div class="wrap rtable"><table><thead><tr><th>الكود</th><th>البيان</th><th>رصيد الشيت</th><th>الفعلي</th><th>الفرق</th></tr></thead><tbody>'+
