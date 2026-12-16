@@ -206,6 +206,115 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 #wb{display:block;width:100%;margin-top:16px}
 @media (min-width:761px){#wb{display:inline-block;width:auto;margin-top:14px}}
 
+/* ---------- التقارير (لوحة) ---------- */
+.rpsec{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+.rphead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+ background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;
+ box-shadow:var(--shadow);margin:0 0 12px}
+.rphead h2{font-size:20px;margin:0}
+.rphead p{margin:5px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.rph-r{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.rpdate{font-size:12px;color:var(--muted);font-weight:600}
+.rpdate input{padding:8px 10px;font-size:14px;margin-top:3px}
+.rph-r button{font-size:13.5px;font-weight:700;padding:9px 18px;margin:0;background:var(--ghbg);
+ color:var(--ghtxt);border:1px solid var(--ghb);box-shadow:none;border-radius:var(--r2)}
+.rph-r button#rgo{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:var(--btnhadow)}
+.rpquick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.rpquick button{font-size:12.5px;font-weight:700;padding:6px 14px;margin:0;border-radius:999px;
+ background:var(--surface);color:var(--ghtxt);border:1px solid var(--ghb);box-shadow:none}
+.rpquick button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rptabs{display:flex;gap:4px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);
+ border-radius:14px;padding:5px;margin:0 0 12px;box-shadow:var(--shadow)}
+.rptabs button{font-size:13.5px;font-weight:700;padding:9px 16px;margin:0;border-radius:10px;
+ background:transparent;color:#5f5f66;border:0;box-shadow:none}
+.rptabs button.on{background:#fde8ea;color:var(--accent)}
+.rpmeta{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.7}
+.rpmeta b{color:var(--text);font-weight:700}
+.rpnote{background:#fff7e9;border:1px solid #f0dcb4;color:#7d5208;border-radius:12px;
+ padding:11px 14px;font-size:13px;margin:0 0 12px;line-height:1.75}
+.rpk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px;margin:0 0 14px}
+.rpk>div{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px 13px;
+ box-shadow:var(--shadow);position:relative;overflow:hidden}
+.rpk>div:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;background:#e9ebef}
+.rpk>div.acc:before{background:var(--accent)}
+.rpk>div.ok:before{background:#0a7a3d}
+.rpk>div.warn:before{background:#d98300}
+.rpk>div.due:before{background:#8a1c2b}
+.rpk span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:7px;font-weight:600}
+.rpk b{display:block;font-size:22px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums;line-height:1.2}
+.rpk i{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:6px}
+.rpcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+ padding:16px 18px;box-shadow:var(--shadow);margin:0 0 14px}
+.rpcard>h3{margin:0 0 12px;font-size:15.5px;font-weight:800;display:flex;justify-content:space-between;
+ align-items:center;gap:10px;flex-wrap:wrap}
+.rpcard>h3 small{font-weight:500;font-size:12px;color:var(--muted)}
+.rpcard>h3 button{font-size:12px;font-weight:700;padding:6px 12px;margin:0;border-radius:999px;
+ background:#fff;color:var(--ghtxt);border:1px solid var(--ghb);box-shadow:none}
+.rprow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.rprow{grid-template-columns:1fr}}
+.rpsplit{display:flex;height:12px;border-radius:999px;overflow:hidden;background:#f1eef0;margin:4px 0 12px}
+.rpsplit i{display:block;height:100%}
+.rplegend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.rplegend b{color:var(--text);font-variant-numeric:tabular-nums}
+.rpdot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}
+.rpmini{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;
+ border-bottom:1px dashed var(--border);font-size:14px}
+.rpmini:last-child{border-bottom:0}
+.rpmini .m1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpmini .m2{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.rpmini .m3{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rptools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 11px}
+.rptools input{flex:1 1 210px;min-width:150px;padding:9px 12px;font-size:14px;margin:0}
+.rptools button{font-size:12px;font-weight:700;padding:6px 12px;margin:0;border-radius:999px;
+ background:#fff;color:var(--ghtxt);border:1px solid var(--ghb);box-shadow:none}
+.rptools button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rptools .cnt{font-size:12px;color:var(--muted)}
+.rpscroll{overflow-x:auto;border:1px solid var(--tabframe);border-radius:var(--rtab);background:#fff}
+table.rpt{width:100%;border-collapse:collapse;font-size:13.5px}
+table.rpt th,table.rpt td{padding:8px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--tborder)}
+table.rpt thead th{background:var(--thbg);color:var(--thtxt);font-size:12px;font-weight:700;position:sticky;top:0;z-index:1}
+table.rpt td.n{font-variant-numeric:tabular-nums}
+table.rpt td.nm{white-space:normal;min-width:140px;font-weight:600}
+table.rpt tbody tr:hover{background:var(--rowhov)}
+table.rpt tbody tr:last-child td{border-bottom:0}
+table.rpt td .rpbar{height:5px;border-radius:999px;background:#f1eef0;overflow:hidden;width:92px;margin-top:5px}
+table.rpt td .rpbar i{display:block;height:100%;background:var(--accent)}
+table.rpt button.s{margin:0}
+@media(max-width:640px){
+  table.rpt{font-size:12.5px}
+  table.rpt th,table.rpt td{padding:6px 5px}
+  table.rpt .opt{display:none}
+  .rphead{padding:14px 14px}
+  .rpcard{padding:13px 12px}
+  .rpk{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+  .rpk b{font-size:19px}
+  .rpquick button,.rptools button{font-size:11.5px;padding:5px 10px}
+  .rptabs button{font-size:12.5px;padding:8px 12px}
+}
+.rpempty{padding:30px 16px;text-align:center;color:var(--muted);font-size:14px;background:var(--surface);
+ border:1px solid var(--border);border-radius:var(--r)}
+.rpfoot{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.7}
+#rpprint{display:none}
+@media print{
+  header,#app,#boot,#login,.tabs,.toast,#rpprint{display:none!important}
+  #rpprint{display:block!important;color:#000;font-family:Tahoma,Arial,sans-serif;background:#fff}
+  #rpprint .rph{display:flex;align-items:center;gap:12px;border-bottom:2px solid #c8102e;padding-bottom:6px;margin-bottom:8px}
+  #rpprint .rph div.t{font-size:17pt;font-weight:700}
+  #rpprint .rph div.s{font-size:9pt}
+  #rpprint .mt td{border:0;padding:1px 6px 1px 0;font-size:9pt;text-align:right}
+  #rpprint .kpi{border-collapse:collapse;margin:4px 0 8px;width:100%}
+  #rpprint .kpi td{border:1px solid #888;padding:3px 5px;font-size:8.5pt;text-align:center}
+  #rpprint .kpi td b{display:block;font-size:10.5pt}
+  #rpprint .sec{font-size:11pt;font-weight:700;margin:10px 0 4px}
+  #rpprint table.t{width:100%;border-collapse:collapse;table-layout:fixed}
+  #rpprint table.t th,#rpprint table.t td{border:1px solid #666;padding:2px 4px;font-size:7.8pt;text-align:right;
+   word-wrap:break-word;vertical-align:middle}
+  #rpprint table.t thead{display:table-header-group}
+  #rpprint table.t thead th{background:#eee;font-size:7.8pt}
+  #rpprint table.t tr{page-break-inside:avoid}
+  #rpprint table.t td.dsc{white-space:normal;overflow-wrap:anywhere}
+  #rpprint .ft{margin-top:8px;border-top:1px solid #777;padding-top:4px;font-size:7.5pt;color:#333}
+}
 #csprint{display:none}
 @media print{
   header,#app,#boot,#login,.tabs,.toast{display:none!important}
@@ -388,9 +497,34 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 <div class="rf" id="rfl"><button type="button" data-f="pending" class="on">المفتوح <b>0</b></button><button type="button" data-f="approved">الموافق عليها <b>0</b></button><button type="button" data-f="rejected">المرفوضة <b>0</b></button><button type="button" data-f="all">الكل <b>0</b></button></div>
 <div class="rmsg" id="rmsg"></div>
 <div id="rerows"></div></section></div>
-<div id="pt" hidden><section><h2>التقارير</h2>
-<div class="bar" style="margin-top:10px;align-items:flex-end"><label>من<input type="date" id="rfrom"></label><label>إلى<input type="date" id="rto"></label><button id="rgo" type="button" class="g">عرض</button><span id="rmeta"></span></div>
-<div id="rout"></div></section></div>
+<div id="pt" hidden><section class="rpsec">
+<div class="rphead">
+ <div><h2>التقارير</h2><p>مبيعات الفترة، العملاء، المستحق، والأصناف — من شيت الأوردرات وشيت أرصدة العملاء</p></div>
+ <div class="rph-r">
+  <label class="rpdate">من<input type="date" id="rfrom"></label>
+  <label class="rpdate">إلى<input type="date" id="rto"></label>
+  <button id="rgo" type="button">عرض</button>
+  <button id="rpdo" type="button" class="g">طباعة / PDF</button>
+ </div>
+</div>
+<div class="rpquick" id="rpquick">
+ <button type="button" data-q="month">الشهر الحالي</button>
+ <button type="button" data-q="prev">الشهر اللي فات</button>
+ <button type="button" data-q="q3">آخر ٣ شهور</button>
+ <button type="button" data-q="year">السنة</button>
+ <button type="button" data-q="all">كل الفترة</button>
+</div>
+<div class="rpnote" id="rpnote" hidden></div>
+<div class="rptabs" id="rptabs">
+ <button type="button" data-r="ov" class="on">نظرة عامة</button>
+ <button type="button" data-r="cu">العملاء</button>
+ <button type="button" data-r="rc">المستحق</button>
+ <button type="button" data-r="it">الأصناف</button>
+ <button type="button" data-r="sl">السيلز والمستخدمين</button>
+</div>
+<div class="rpmeta" id="rpmeta"></div>
+<div id="rout"><div class="rpempty">جاري تحميل التقارير…</div></div>
+</section></div>
 </div></main>
 <script type="module">
 import {API_URL} from './config.js';
@@ -626,23 +760,315 @@ $('rerows').onclick=async e=>{const t=e.target.closest('button');if(!t)return;co
  if(d.ok){t.disabled=true;try{await backend.resolveRequest(Number(d.ok),'approve');$('rmsg').textContent='تمت الموافقة وتطبيق التعديل على الأوردر.';await loadRequests();await loadOrders()}catch(x){alert(msg(x));t.disabled=false}return}
  if(d.no){const why=prompt('سبب الرفض (اختياري)');if(why===null)return;t.disabled=true;
   try{await backend.resolveRequest(Number(d.no),'reject',why||'');$('rmsg').textContent='تم رفض الطلب، والأوردر زي ما هو.';await loadRequests()}catch(x){alert(msg(x));t.disabled=false}}};
-// ---------- التقارير
+// ---------- التقارير: لوحة مبيعات + عملاء + مستحق + أصناف
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function M(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})}
-function rtable(title,head,items,cells){if(!items||!items.length)return '';
- return `<h2 style="margin:16px 0 8px">${title}</h2><div class="wrap"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${items.map(it=>`<tr>${cells(it).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
-function renderReport(r){
- $('rout').innerHTML=`<div class="box"><div class="kpi"><div>قيمة الأوردرات<b class="big">${M(r.value)}</b></div><div>عدد الأوردرات<b>${M(r.orders)}</b></div><div>الكمية<b>${M(r.qty)}</b></div></div>
-  <div style="margin-top:10px;font-size:13px;color:#666">من ${esc(r.from||'البداية')} إلى ${esc(r.to||'النهاردة')}</div></div>
- <div class="box"><b>كاش:</b> ${M(r.cash.orders)} أوردر · ${M(r.cash.qty)} كمية · ${M(r.cash.value)} جنيه<br><b>آجل:</b> ${M(r.credit.orders)} أوردر · ${M(r.credit.qty)} كمية · ${M(r.credit.value)} جنيه</div>`
- + rtable('حسب المستخدم',['المستخدم','أوردرات','القيمة'],r.users,u=>[esc(u.user),M(u.orders),M(u.value)])
- + rtable('حسب السيلز',['الحرف','الاسم','أوردرات','الكمية','القيمة'],r.sales,x=>[esc(x.letter),esc(x.name||'—'),M(x.orders),M(x.qty),M(x.value)])
- + rtable('أعلى ١٠ عملاء',['العميل','أوردرات','القيمة'],r.topCustomers,u=>[esc(u.name),M(u.orders),M(u.value)])
- + rtable('أعلى ١٠ أكواد',['الكود','البيان','أوردرات','القيمة'],r.topCodes,u=>[esc(u.code),esc(u.desc),M(u.orders),M(u.value)])}
-async function runReport(){$('rgo').disabled=true;$('rmeta').textContent='جاري الحساب...';
- try{renderReport(await backend.report($('rfrom').value,$('rto').value));$('rmeta').textContent=''}catch(x){$('rmeta').textContent=msg(x)}finally{$('rgo').disabled=false}}
-$('rgo').onclick=runReport;
-function openReports(){if(!$('rfrom').value){const d=new Date();$('rfrom').value=ymd(new Date(d.getFullYear(),d.getMonth(),1));$('rto').value=ymd(d);runReport()}}
+const rpCall=(a,d)=>call(a,d||{});
+const rpK=s=>String(s===null||s===undefined?'':s).trim().replace(/\s+/g,' ')
+ .replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627')
+ .replace(/\u0629/g,'\u0647').replace(/\u0649/g,'\u064A').toLowerCase();
+const rpN=v=>{const n=Number(v);return isFinite(n)?n:0};
+const rpInt=v=>Number(v||0).toLocaleString('en-US',{maximumFractionDigits:0});
+const rpPct=(a,b)=>b>0?Math.round(a/b*1000)/10:0;
+const rpCell=v=>(v===null||v===undefined||v==='')?'—':nf(v);
+const rpShare=(a,b)=>b>0?Math.max(1,Math.round(a/b*100)):0;
+const rpKpi=(lbl,val,sub,cls)=>`<div class="${cls||''}"><span>${lbl}</span><b>${val}</b>${sub?`<i>${sub}</i>`:''}</div>`;
+const rpEmpty=t=>`<div class="rpempty">${t}</div>`;
+const rpSalesLabel=v=>{v=String(v||'').toUpperCase();return v?(SALES_NAMES[v]?v+' - '+SALES_NAMES[v]:v):'';};
+const RP={rep:null,bal:null,balErr:'',note:'',isFull:false,allPeriod:false,tab:'ov',from:'',to:'',
+ quick:'all',cuQ:'',cuDue:false,cuSales:'',cuSort:'',itSort:'value',rcAll:false,busy:false,loaded:false,at:0};
+
+function rpDues(){
+ const list=RP.bal||[];let gross=0,ng=0,cred=0,nc=0,debt=0;const rows=[];
+ list.forEach(c=>{
+  const d=rpN(c.due),db=rpN(c.debt);debt+=db;
+  if(d>0.004){gross+=d;ng++}else if(d<-0.004){cred+=-d;nc++}
+  if(Math.abs(d)>0.004)rows.push({name:c.name,code:c.code||'',cls:c.cls||'',sales:c.sales||'',
+   due:d,debt:db,volume:rpN(c.volume),orders:rpN(c.orders)});
+ });
+ rows.sort((a,b)=>b.due-a.due);
+ return {list:list,rows:rows,gross:gross,ng:ng,cred:cred,nc:nc,debt:debt,net:gross-cred,
+  top:rows.length?rows[0]:null,count:list.length};
+}
+async function rpLoad(force){
+ if(RP.busy)return;RP.busy=true;
+ const from=$('rfrom').value||'',to=$('rto').value||'';
+ RP.from=from;RP.to=to;RP.note='';RP.isFull=false;RP.allPeriod=false;
+ $('rgo').disabled=true;$('rpnote').hidden=true;
+ if(!RP.bal||force){
+  try{RP.bal=((await backend.balances())||{}).customers||[];RP.balErr=''}
+  catch(e){RP.balErr=msg(e);if(!RP.bal)RP.bal=[]}
+ }
+ $('rout').innerHTML='<div class="rpempty">جاري حساب التقارير…</div>';
+ let full=null,rep=null,all=null,err='';
+ try{full=await rpCall('reportFull',{from:from,to:to})}catch(e){err=msg(e)}
+ if(full&&typeof full.orders!=='undefined'){RP.rep=full;RP.isFull=true}
+ else{
+  try{rep=await backend.report(from,to)}catch(e){err=msg(e)}
+  if(rep&&!from&&!to){RP.rep=rep;RP.allPeriod=true}
+  else if(rep&&rpN(rep.orders)>0){RP.rep=rep}
+  else{
+   try{all=await backend.report('','')}catch(e){err=msg(e)}
+   if(all&&rpN(all.orders)>0){
+    RP.rep=all;RP.allPeriod=true;
+    RP.note='فلتر التاريخ في السيرفر الحالي مش بيقرا تواريخ الشيت (مكتوبة يوم/شهر/سنة)، فالأرقام تحت محسوبة على <b>كل الفترة</b> — من أول أوردر لآخر أوردر في الشيت. عشان فلتر «من / إلى» يشتغل لازم تتضاف دالة <b>reportFull</b> في Apps Script (خطوة واحدة، والكود جاهز).';
+   }else{RP.rep=rep||all||null}
+  }
+ }
+ RP.busy=false;$('rgo').disabled=false;RP.at=Date.now();
+ if(!RP.rep){$('rout').innerHTML=rpEmpty(esc(err||'مش قادر أجيب بيانات التقارير دلوقتي.'));return}
+ RP.loaded=true;rpRender();
+}
+function rpRender(){
+ const r=RP.rep;
+ const n=$('rpnote');
+ if(RP.note){n.innerHTML=RP.note;n.hidden=false}else n.hidden=true;
+ let m='';
+ if(r){
+  const per=RP.allPeriod?'كل الفترة (من أول أوردر لآخر أوردر في الشيت)':((RP.from?dmy(RP.from):'البداية')+' ← '+(RP.to?dmy(RP.to):'النهاردة'));
+  m='الفترة: <b>'+esc(per)+'</b> · المبيعات: <b>'+M(rpN(r.value))+'</b> جنيه في <b>'+rpInt(rpN(r.orders))+'</b> أوردر'
+   +(RP.bal&&RP.bal.length?' · أرصدة العملاء: <b>'+rpInt(RP.bal.length)+'</b> عميل':'');
+  if(RP.balErr)m+=' · <span style="color:#c8102e">'+esc(RP.balErr)+'</span>';
+ }
+ $('rpmeta').innerHTML=m;
+ document.querySelectorAll('#rptabs button').forEach(b=>b.classList.toggle('on',b.dataset.r===RP.tab));
+ const f={ov:rpTabOv,cu:rpTabCu,rc:rpTabRc,it:rpTabIt,sl:rpTabSl}[RP.tab]||rpTabOv;
+ $('rout').innerHTML=f();
+ const q=$('rpcuq');if(q&&RP.cuQ&&q.value!==RP.cuQ){q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+}
+function rpTabOv(){
+ const r=RP.rep||{},cash=r.cash||{},cred=r.credit||{};
+ const val=rpN(r.value),c=rpN(cash.value),cr=rpN(cred.value);
+ const cu=(r.customers||r.topCustomers||[]).slice(0,5),it=(r.items||r.topCodes||[]).slice(0,5);
+ const d=rpDues(),cp=rpShare(c,val);
+ let h='<div class="rpk">'
+  +rpKpi('قيمة المبيعات',M(val),rpInt(rpN(r.orders))+' أوردر · '+rpInt(rpN(r.qty))+' كمية','acc')
+  +rpKpi('متوسط الأوردر',M(rpN(r.orders)?val/rpN(r.orders):0),'جنيه للأوردر')
+  +rpKpi('كاش',M(c),rpInt(rpN(cash.orders))+' أوردر · '+rpPct(c,val)+'%','ok')
+  +rpKpi('آجل',M(cr),rpInt(rpN(cred.orders))+' أوردر · '+rpPct(cr,val)+'%','warn')
+  +rpKpi('المستحق على العملاء',M(d.gross),d.ng+' عميل عليهم مستحق','due')
+  +'</div>';
+ h+='<div class="rpcard"><h3>كاش / آجل <small>نسبة من قيمة الفترة</small></h3>'
+  +'<div class="rpsplit"><i style="width:'+cp+'%;background:#0a7a3d"></i><i style="width:'+(100-cp)+'%;background:#d98300"></i></div>'
+  +'<div class="rplegend"><span><i class="rpdot" style="background:#0a7a3d"></i>كاش <b>'+M(c)+'</b> · '+rpPct(c,val)+'%</span>'
+  +'<span><i class="rpdot" style="background:#d98300"></i>آجل <b>'+M(cr)+'</b> · '+rpPct(cr,val)+'%</span>'
+  +'<span>الإجمالي <b>'+M(val)+'</b></span></div></div>';
+ h+='<div class="rprow">'
+  +'<div class="rpcard"><h3>أعلى العملاء في الفترة <small>'+(RP.isFull?'بالقيمة':'أعلى ١٠ بالقيمة')+'</small></h3>'
+  +(cu.length?cu.map(x=>'<div class="rpmini"><span class="m1">'+esc(x.name)+'</span><span class="m3">'+rpInt(rpN(x.orders))+' أوردر</span><span class="m2">'+M(rpN(x.value))+'</span></div>').join(''):rpEmpty('مفيش مبيعات في الفترة.'))
+  +'</div>'
+  +'<div class="rpcard"><h3>أعلى الأصناف في الفترة <small>'+(RP.isFull?'بالقيمة':'أعلى ١٠ بالقيمة')+'</small></h3>'
+  +(it.length?it.map(x=>'<div class="rpmini"><span class="m1">'+esc(x.desc||x.code)+'<br><span class="m3">'+esc(x.code)+'</span></span><span class="m3">'+rpInt(rpN(x.qty))+' كمية</span><span class="m2">'+M(rpN(x.value))+'</span></div>').join(''):rpEmpty('مفيش حركة أصناف في الفترة.'))
+  +'</div></div>';
+ h+='<div class="rpcard"><h3>المستحق <small>من شيت أرصدة العملاء</small><button type="button" data-r="rc">افتح تقرير المستحق</button></h3>'
+  +'<div class="rpk" style="margin:0">'
+  +rpKpi('إجمالي المستحق',M(d.gross),d.ng+' عميل','due')
+  +rpKpi('أرصدة دائنة',M(d.cred),d.nc+' عميل ليه عندنا')
+  +rpKpi('الصافي',M(d.net),'مستحق − دائن')
+  +rpKpi('إجمالي المديونية',M(d.debt),'خانة المديونية في الشيت')
+  +'</div></div>';
+ return h;
+}
+function rpTabCu(){
+ const r=RP.rep||{},per={};
+ (r.customers||r.topCustomers||[]).forEach(x=>{per[rpK(x.name)]=x});
+ const seen={},rows=[];
+ (RP.bal||[]).forEach(c=>{const k=rpK(c.name);seen[k]=1;const p=per[k];
+  rows.push({name:c.name,cls:c.cls||'',sales:c.sales||'',volume:rpN(c.volume),bord:rpN(c.orders),
+   due:rpN(c.due),debt:rpN(c.debt),pOrd:p?rpN(p.orders):null,pQty:p?rpN(p.qty):null,pVal:p?rpN(p.value):null})});
+ (r.customers||r.topCustomers||[]).forEach(x=>{const k=rpK(x.name);if(seen[k])return;
+  rows.push({name:x.name,cls:'',sales:'',volume:0,bord:0,due:0,debt:0,pOrd:rpN(x.orders),pQty:rpN(x.qty),pVal:rpN(x.value)})});
+ const q=RP.cuQ.trim().toLowerCase();
+ const list=rows.filter(x=>(!q||x.name.toLowerCase().indexOf(q)>=0||String(x.cls).toLowerCase().indexOf(q)>=0)
+  &&(!RP.cuSales||String(x.sales).toUpperCase()===RP.cuSales)&&(!RP.cuDue||x.due>0.004));
+ const sort=RP.cuSort||(RP.isFull?'pval':'due');
+ list.sort((a,b)=>sort==='due'?(b.due-a.due):sort==='debt'?(b.debt-a.debt):sort==='vol'?(b.volume-a.volume)
+  :sort==='name'?String(a.name).localeCompare(String(b.name),'ar'):((b.pVal===null?-1:b.pVal)-(a.pVal===null?-1:a.pVal)));
+ const tPVal=list.reduce((s,x)=>s+(x.pVal||0),0),tDue=list.reduce((s,x)=>s+(x.due>0?x.due:0),0);
+ const letters=[...new Set((RP.bal||[]).map(c=>c.sales).filter(Boolean))].sort();
+ let h='<div class="rpcard"><h3>ملخص العملاء <small>'+(RP.isFull?'مبيعات الفترة + أرصدة الشيت':'أرصدة الشيت + أعلى ١٠ في الفترة')+'</small></h3>'
+  +'<div class="rpk" style="margin:0">'
+  +rpKpi('عملاء اشتروا في الفترة',rpInt((r.customers||r.topCustomers||[]).length),RP.isFull?'من الشيت':'أعلى ١٠ بالقيمة بس','acc')
+  +rpKpi(RP.isFull?'قيمة الفترة':'قيمة أعلى ١٠ عملاء',M(tPVal),RP.isFull?'لكل العملاء اللي اشتروا':'الأرقام الكاملة محتاجة reportFull')
+  +rpKpi('المستحق على العملاء',M(tDue),'من شيت الأرصدة — كل العملاء','due')
+  +rpKpi('كل العملاء في الأرصدة',rpInt((RP.bal||[]).length),'صف في تاب ارصده عملاء')
+  +'</div></div>';
+ h+='<div class="rpcard"><h3>جدول العملاء <small>اضغط «كشف» تشوف رصيد أول المدة + المبيعات − التحصيلات</small></h3>'
+  +'<div class="rptools"><input id="rpcuq" placeholder="ابحث باسم العميل أو التصنيف" value="'+esc(RP.cuQ)+'" autocomplete="off">'
+  +'<button type="button" data-sort="pval" class="'+((sort==='pval')?'on':'')+'">الأعلى قيمة</button>'
+  +'<button type="button" data-sort="due" class="'+((sort==='due')?'on':'')+'">الأعلى مستحق</button>'
+  +'<button type="button" data-sort="debt" class="'+((sort==='debt')?'on':'')+'">المديونية</button>'
+  +'<button type="button" data-sort="vol" class="'+((sort==='vol')?'on':'')+'">حجم التعامل</button>'
+  +'<button type="button" data-sort="name" class="'+((sort==='name')?'on':'')+'">الاسم</button>'
+  +'<button type="button" data-cudue="'+(RP.cuDue?'0':'1')+'" class="'+(RP.cuDue?'on':'')+'">عليهم مستحق بس</button>'
+  +'</div>';
+ if(letters.length)h+='<div class="rptools"><span class="cnt">السيلز:</span><button type="button" data-cusales="" class="'+(RP.cuSales?'':'on')+'">الكل</button>'
+  +letters.map(l=>'<button type="button" data-cusales="'+esc(l)+'" class="'+(RP.cuSales===l?'on':'')+'">'+esc(rpSalesLabel(l))+'</button>').join('')+'</div>';
+ if(!list.length){h+=rpEmpty('مفيش عملاء مطابقين للبحث.');return h+'</div>'}
+ h+='<div class="rpscroll"><table class="rpt"><thead><tr><th>العميل</th><th class="opt">تصنيف</th><th class="opt">السيلز</th>'
+  +(RP.isFull?'<th>قيمة الفترة</th><th>كمية الفترة</th><th class="opt">أوردرات الفترة</th>':'')
+  +'<th class="opt">حجم التعامل</th><th class="opt">أوردرات</th><th>المستحق</th><th class="opt">المديونية</th><th></th></tr></thead><tbody>'
+  +list.map(x=>'<tr><td class="nm">'+esc(x.name)+'</td><td class="opt">'+esc(x.cls||'—')+'</td><td class="opt">'+esc(rpSalesLabel(x.sales)||'—')+'</td>'
+   +(RP.isFull?'<td class="n">'+rpCell(x.pVal)+'</td><td class="n">'+rpCell(x.pQty)+'</td><td class="n opt">'+rpCell(x.pOrd)+'</td>':'')
+   +'<td class="n opt">'+rpCell(x.volume)+'</td><td class="n opt">'+rpCell(x.bord)+'</td>'
+   +'<td class="n"'+(x.due>0.004?' style="color:#c8102e;font-weight:700"':'')+'>'+rpCell(x.due)+'</td>'
+   +'<td class="n opt">'+rpCell(x.debt)+'</td>'
+   +'<td><button class="s" type="button" data-cs="'+esc(x.name)+'">كشف</button></td></tr>').join('')
+  +'</tbody></table></div>'
+  +'<p class="rpfoot">'+(list.length)+' عميل في الجدول. «حجم التعامل» و«أوردرات» و«المستحق» و«المديونية» من شيت أرصدة العملاء وبيتمثلوا كل الفترة، مش بالفترة المختارة. '
+  +(RP.isFull?'':'مبيعات الفترة بتظهر للعملاء اللي في أعلى ١٠ بالقيمة بس — الجدول الكامل لكل العملاء في الفترة محتاج دالة <b>reportFull</b>.')+'</p></div>';
+ return h;
+}
+function rpTabRc(){
+ const d=rpDues();
+ if(!(RP.bal||[]).length)return rpEmpty(RP.balErr?esc(RP.balErr):'مفيش بيانات أرصدة عملاء.');
+ let h='<div class="rpk">'
+  +rpKpi('إجمالي المستحق على العملاء',M(d.gross),d.ng+' عميل عليهم مستحق','due')
+  +rpKpi('أرصدة دائنة (لهم عندنا)',M(d.cred),d.nc+' عميل')
+  +rpKpi('الصافي المستحق',M(d.net),'المستحق − الدائن')
+  +rpKpi('إجمالي المديونية',M(d.debt),'خانة «اجمالى المديونية» في الشيت')
+  +'</div>';
+ h+='<div class="rpcard"><h3>من وين جاي الرقم <small>خانة «المستحق» لكل عميل في تاب ارصده عملاء</small></h3>'
+  +'<div class="rpmini"><span class="m1">إجمالي المستحق على '+d.ng+' عميل</span><span class="m2">'+M(d.gross)+'</span></div>'
+  +'<div class="rpmini"><span class="m1">ناقص أرصدة دائنة لـ'+d.nc+' عميل</span><span class="m2">'+nf(-d.cred)+'</span></div>'
+  +'<div class="rpmini"><span class="m1"><b>الصافي المستحق</b></span><span class="m2">'+M(d.net)+'</span></div>'
+  +'<p class="rpfoot">الرقم محسوب من صفوف العملاء كلها ('+rpInt(d.count)+' عميل في التاب)، مش من خلية الإجمالي اللي فوق التاب. '
+  +'وعشان تشوف الرقم ده اتكوّن إزاي لعميل واحد: اضغط «كشف» جنبه — الكشف بيوريك رصيد أول المدة + المبيعات − التحصيلات = الباقي، وأعمار الدين.</p></div>';
+ const rows=RP.rcAll?d.rows:d.rows.slice(0,15);
+ h+='<div class="rpcard"><h3>أكبر المدينين <small>'+d.ng+' عميل عليهم مستحق</small>'
+  +(d.rows.length>15?'<button type="button" data-rcall="'+(RP.rcAll?'0':'1')+'">'+(RP.rcAll?'أول ١٥':'كل المدينين')+'</button>':'')+'</h3>';
+ if(!d.rows.length){h+=rpEmpty('مفيش أرصدة مستحقة على أي عميل.');return h+'</div>'}
+ h+='<div class="rpscroll"><table class="rpt"><thead><tr><th class="opt">#</th><th>العميل</th><th>المستحق</th><th>نسبته من الإجمالي</th><th class="opt">المديونية</th><th class="opt">حجم التعامل</th><th></th></tr></thead><tbody>'
+  +rows.map((x,i)=>'<tr><td class="n opt">'+(i+1)+'</td><td class="nm">'+esc(x.name)+'</td>'
+   +'<td class="n" style="color:#c8102e;font-weight:700">'+nf(x.due)+'</td>'
+   +'<td class="n">'+rpPct(x.due,d.gross)+'%<div class="rpbar"><i style="width:'+rpShare(x.due,d.gross)+'%"></i></div></td>'
+   +'<td class="n opt">'+rpCell(x.debt)+'</td><td class="n opt">'+rpCell(x.volume)+'</td>'
+   +'<td><button class="s" type="button" data-cs="'+esc(x.name)+'">كشف</button></td></tr>').join('')
+  +'</tbody></table></div></div>';
+ const neg=(RP.bal||[]).filter(c=>rpN(c.due)<-0.004).sort((a,b)=>rpN(a.due)-rpN(b.due)).slice(0,10);
+ if(neg.length)h+='<div class="rpcard"><h3>أكبر الأرصدة الدائنة <small>عملاء ليهم فلوس عندنا</small></h3>'
+  +'<div class="rpscroll"><table class="rpt"><thead><tr><th>العميل</th><th>الرصيد</th><th>المديونية</th><th></th></tr></thead><tbody>'
+  +neg.map(c=>'<tr><td class="nm">'+esc(c.name)+'</td><td class="n" style="color:#0a7a3d;font-weight:700">'+nf(rpN(c.due))+'</td>'
+   +'<td class="n">'+rpCell(rpN(c.debt))+'</td><td><button class="s" type="button" data-cs="'+esc(c.name)+'">كشف</button></td></tr>').join('')
+  +'</tbody></table></div></div>';
+ return h;
+}
+function rpTabIt(){
+ const r=RP.rep||{},items=(r.items||r.topCodes||[]).slice();
+ const tot=items.reduce((s,x)=>s+rpN(x.value),0);
+ items.sort(RP.itSort==='qty'?((a,b)=>rpN(b.qty)-rpN(a.qty)):((a,b)=>rpN(b.value)-rpN(a.value)));
+ const byQty=items.slice().sort((a,b)=>rpN(b.qty)-rpN(a.qty))[0];
+ const byVal=items.slice().sort((a,b)=>rpN(b.value)-rpN(a.value))[0];
+ let h='<div class="rpk">'
+  +rpKpi('أصناف اتحركت في الفترة',rpInt(items.length),RP.isFull?'من الشيت':'أعلى ١٠ بالقيمة','acc')
+  +rpKpi('قيمة الأصناف الظاهرة',M(tot),'مجموع عمود القيمة')
+  +(byQty?rpKpi('الأعلى كمية',esc(byQty.code),rpInt(rpN(byQty.qty))+' كمية'):'')
+  +(byVal?rpKpi('الأعلى قيمة',esc(byVal.code),M(rpN(byVal.value))+' جنيه'):'')
+  +'</div>';
+ h+='<div class="rpcard"><h3>تقرير الأصناف <small>الكمية والقيمة لكل كود</small></h3>'
+  +'<div class="rptools"><button type="button" data-sort="value" class="'+(RP.itSort!=='qty'?'on':'')+'">ترتيب بالقيمة</button>'
+  +'<button type="button" data-sort="qty" class="'+(RP.itSort==='qty'?'on':'')+'">ترتيب بالكمية</button></div>';
+ if(!items.length){h+=rpEmpty('مفيش حركة أصناف في الفترة.');return h+'</div>'}
+ h+='<div class="rpscroll"><table class="rpt"><thead><tr><th class="opt">#</th><th>الكود</th><th>البيان</th><th class="opt">أوردرات</th><th>الكمية</th><th>القيمة</th><th class="opt">متوسط السعر</th><th class="opt">نسبته من الإجمالي</th></tr></thead><tbody>'
+  +items.map((x,i)=>'<tr><td class="n opt">'+(i+1)+'</td><td class="n">'+esc(x.code)+'</td><td class="nm">'+esc(x.desc||'—')+'</td>'
+   +'<td class="n opt">'+rpCell(rpN(x.orders))+'</td><td class="n">'+rpInt(rpN(x.qty))+'</td><td class="n">'+nf(rpN(x.value))+'</td>'
+   +'<td class="n opt">'+(rpN(x.qty)?M(rpN(x.value)/rpN(x.qty)):'—')+'</td>'
+   +'<td class="n opt">'+rpPct(rpN(x.value),tot)+'%<div class="rpbar"><i style="width:'+rpShare(rpN(x.value),tot)+'%"></i></div></td></tr>').join('')
+  +'</tbody></table></div>'
+  +'<p class="rpfoot">'+(RP.isFull?'كل الأصناف اللي اتحركت في الفترة.':'دي أعلى ١٠ أصناف بالقيمة في الفترة — قائمة كل الأصناف محتاجة دالة <b>reportFull</b>.')+'</p></div>';
+ return h;
+}
+function rpTabSl(){
+ const r=RP.rep||{},cash=r.cash||{},cred=r.credit||{};
+ const val=rpN(r.value),sales=(r.sales||[]).slice().sort((a,b)=>rpN(b.value)-rpN(a.value));
+ const users=(r.users||[]).slice().sort((a,b)=>rpN(b.value)-rpN(a.value));
+ let h='<div class="rpk">'
+  +rpKpi('إجمالي الفترة',M(val),rpInt(rpN(r.orders))+' أوردر','acc')
+  +rpKpi('كاش',M(rpN(cash.value)),rpPct(rpN(cash.value),val)+'%','ok')
+  +rpKpi('آجل',M(rpN(cred.value)),rpPct(rpN(cred.value),val)+'%','warn')
+  +rpKpi('سيلز',rpInt(sales.length),'حرف مبيعات متسجل','')
+  +'</div>';
+ h+='<div class="rpcard"><h3>حسب السيلز <small>حرف المبيعات المسجل على الأوردر</small></h3>';
+ h+=sales.length?'<div class="rpscroll"><table class="rpt"><thead><tr><th>السيلز</th><th>أوردرات</th><th>كمية</th><th>القيمة</th><th>نسبته من الفترة</th></tr></thead><tbody>'
+  +sales.map(x=>'<tr><td class="nm">'+esc(rpSalesLabel(x.letter)||'—')+'</td><td class="n">'+rpCell(rpN(x.orders))+'</td>'
+   +'<td class="n">'+rpInt(rpN(x.qty))+'</td><td class="n">'+nf(rpN(x.value))+'</td>'
+   +'<td class="n">'+rpPct(rpN(x.value),val)+'%<div class="rpbar"><i style="width:'+rpShare(rpN(x.value),val)+'%"></i></div></td></tr>').join('')
+  +'</tbody></table></div>':rpEmpty('مفيش حركة في الفترة.');
+ h+='</div><div class="rpcard"><h3>حسب المستخدم <small>اللي سجّل الأوردر من البرنامج</small></h3>';
+ h+=users.length?'<div class="rpscroll"><table class="rpt"><thead><tr><th>المستخدم</th><th>أوردرات</th><th>القيمة</th><th>نسبته من الفترة</th></tr></thead><tbody>'
+  +users.map(x=>'<tr><td class="nm">'+esc(x.user)+'</td><td class="n">'+rpCell(rpN(x.orders))+'</td><td class="n">'+nf(rpN(x.value))+'</td>'
+   +'<td class="n">'+rpPct(rpN(x.value),val)+'%<div class="rpbar"><i style="width:'+rpShare(rpN(x.value),val)+'%"></i></div></td></tr>').join('')
+  +'</tbody></table></div>':rpEmpty('مفيش بيانات.');
+ h+='<p class="rpfoot">المستخدم بيتسجل من وقت ما البرنامج بدأ يكتب في App_Log، فالأوردرات القديمة اللي اتكتبت في الشيت قبل كده بتظهر كـ«غير معروف».</p></div>';
+ return h;
+}
+async function rpOpenCs(name){
+ if(!name)return;
+ $('csq').value=name;
+ if(RP.allPeriod||!RP.from)$('csfrom').value=ymd(new Date(new Date().getFullYear(),0,1));else $('csfrom').value=RP.from;
+ $('csto').value=RP.to||ymd(new Date());
+ openSec('pcs');
+ await new Promise(r=>setTimeout(r,80));
+ csGo(false);
+}
+function rpPrint(){
+ if(!RP.rep){toast('اعرض التقارير الأول');return}
+ const r=RP.rep,d=rpDues(),per=RP.allPeriod?'كل الفترة':((RP.from?dmy(RP.from):'البداية')+' ← '+(RP.to?dmy(RP.to):'النهاردة'));
+ const logo=document.querySelector('.logo');
+ const tbl=(head,rows)=>'<table class="t"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'
+  +rows.map(x=>'<tr>'+x.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ let h='<div class="rph">'+(logo?'<img src="'+logo.src+'" style="width:52px;height:52px;object-fit:contain">':'')
+  +'<div><div class="t">فرست بلاست — تقرير</div><div class="s">'+esc({ov:'نظرة عامة',cu:'العملاء',rc:'المستحق',it:'الأصناف',sl:'السيلز والمستخدمين'}[RP.tab]||'')+' · '+esc(per)+'</div></div></div>'
+  +'<table class="mt"><tr><td><b>الفترة:</b> '+esc(per)+'</td><td><b>الأوردرات:</b> '+rpInt(rpN(r.orders))+'</td><td><b>القيمة:</b> '+M(rpN(r.value))+'</td><td><b>تاريخ الطباعة:</b> '+esc(new Date().toLocaleDateString('en-GB'))+'</td></tr></table>';
+ if(RP.tab==='cu'){
+  const rows=(RP.bal||[]).map(c=>[esc(c.name),esc(c.cls||''),esc(rpSalesLabel(c.sales)||''),nf(rpN(c.volume)),nf(rpN(c.orders)),nf(rpN(c.due)),nf(rpN(c.debt))]);
+  rows.sort((a,b)=>0);
+  h+=tbl(['العميل','تصنيف','السيلز','حجم التعامل','أوردرات','المستحق','المديونية'],rows);
+ }else if(RP.tab==='rc'){
+  h+='<table class="kpi"><tr><td>إجمالي المستحق<b>'+M(d.gross)+'</b></td><td>أرصدة دائنة<b>'+M(d.cred)+'</b></td><td>الصافي<b>'+M(d.net)+'</b></td><td>المديونية<b>'+M(d.debt)+'</b></td></tr></table>';
+  h+=tbl(['#','العميل','المستحق','المديونية','حجم التعامل','أوردرات'],d.rows.map((x,i)=>[String(i+1),esc(x.name),nf(x.due),nf(x.debt),nf(x.volume),nf(x.orders)]));
+ }else if(RP.tab==='it'){
+  const items=(r.items||r.topCodes||[]).slice().sort(RP.itSort==='qty'?((a,b)=>rpN(b.qty)-rpN(a.qty)):((a,b)=>rpN(b.value)-rpN(a.value)));
+  h+=tbl(['#','الكود','البيان','أوردرات','الكمية','القيمة'],items.map((x,i)=>[String(i+1),esc(x.code),'<div class="dsc">'+esc(x.desc||'')+'</div>',nf(rpN(x.orders)),rpInt(rpN(x.qty)),nf(rpN(x.value))]));
+ }else if(RP.tab==='sl'){
+  h+=tbl(['السيلز','أوردرات','كمية','القيمة'],(r.sales||[]).map(x=>[esc(rpSalesLabel(x.letter)),nf(rpN(x.orders)),rpInt(rpN(x.qty)),nf(rpN(x.value))]));
+  h+=tbl(['المستخدم','أوردرات','القيمة'],(r.users||[]).map(x=>[esc(x.user),nf(rpN(x.orders)),nf(rpN(x.value))]));
+ }else{
+  h+='<table class="kpi"><tr><td>قيمة المبيعات<b>'+M(rpN(r.value))+'</b></td><td>أوردرات<b>'+rpInt(rpN(r.orders))+'</b></td><td>الكمية<b>'+rpInt(rpN(r.qty))+'</b></td><td>كاش<b>'+M(rpN((r.cash||{}).value))+'</b></td><td>آجل<b>'+M(rpN((r.credit||{}).value))+'</b></td><td>المستحق<b>'+M(d.gross)+'</b></td></tr></table>';
+  h+=tbl(['أعلى العملاء','قيمة'],(r.customers||r.topCustomers||[]).slice(0,15).map(x=>[esc(x.name),nf(rpN(x.value))]));
+ }
+ h+='<div class="ft">فرست بلاست · '+esc(per)+' · الأرقام من شيت الأوردرات وشيت أرصدة العملاء'+(RP.isFull?'':' · أعلى ١٠ عملاء/أصناف')+'</div>';
+ $('rpprint').innerHTML=h;window.print();
+}
+function openReports(){
+ if(!$('rfrom').value&&!$('rto').value)RP.quick='all';
+ document.querySelectorAll('#rpquick button').forEach(b=>b.classList.toggle('on',b.dataset.q===RP.quick));
+ if(!RP.loaded||Date.now()-RP.at>300000)rpLoad(false);else rpRender();
+}
+$('rgo').onclick=()=>rpLoad(true);
+$('rpdo').onclick=rpPrint;
+$('rpquick').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const q=b.dataset.q,d=new Date();RP.quick=q;
+ document.querySelectorAll('#rpquick button').forEach(x=>x.classList.toggle('on',x===b));
+ if(q==='month'){$('rfrom').value=ymd(new Date(d.getFullYear(),d.getMonth(),1));$('rto').value=ymd(d)}
+ else if(q==='prev'){$('rfrom').value=ymd(new Date(d.getFullYear(),d.getMonth()-1,1));$('rto').value=ymd(new Date(d.getFullYear(),d.getMonth(),0))}
+ else if(q==='q3'){$('rfrom').value=ymd(new Date(d.getFullYear(),d.getMonth()-2,1));$('rto').value=ymd(d)}
+ else if(q==='year'){$('rfrom').value=ymd(new Date(d.getFullYear(),0,1));$('rto').value=ymd(d)}
+ else{$('rfrom').value='';$('rto').value=''}
+ rpLoad(true);
+};
+$('rptabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;RP.tab=b.dataset.r;rpRender()};
+$('rout').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.r){RP.tab=d.r;rpRender();return}
+ if(d.cs){rpOpenCs(d.cs);return}
+ if(d.sort){if(d.sort==='qty'||d.sort==='value')RP.itSort=d.sort;else RP.cuSort=d.sort;rpRender();return}
+ if('cudue' in d){RP.cuDue=d.cudue==='1';rpRender();return}
+ if('cusales' in d){RP.cuSales=d.cusales||'';rpRender();return}
+ if('rcall' in d){RP.rcAll=d.rcall==='1';rpRender();return}
+};
+$('rout').oninput=e=>{const i=e.target;if(i&&i.id==='rpcuq'){RP.cuQ=i.value;rpRender()}};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const id of ['po','pp','pcust','pu','pe','pt','pb','pwh','pst','pcnt','pf','pcs'])$(id).hidden=id!==b.dataset.t;if(b.dataset.t==='pe'){reqFilter='pending';$('rmsg').textContent='';loadRequests()}if(b.dataset.t==='pt')openReports();if(b.dataset.t==='pcust')loadCustNames();if(b.dataset.t==='pb')loadBalances();if(b.dataset.t==='pwh')openWh();if(b.dataset.t==='pst')openStock();if(b.dataset.t==='pcnt')openCount();if(b.dataset.t==='pf')openFind();if(b.dataset.t==='pcs')openCs()});
 async function loadBalances(){
   $('be').textContent='';$('bout').innerHTML='<div class="empty">جاري التحميل...</div>';
@@ -1106,6 +1532,7 @@ async function loadSessions(){try{const r=await backend.countSessions();const s=
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<div id="rpprint"></div>
 <div id="csprint"></div>
 </body>
 </html>
