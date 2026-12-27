@@ -315,6 +315,51 @@ table.rpt button.s{margin:0}
   #rpprint table.t td.dsc{white-space:normal;overflow-wrap:anywhere}
   #rpprint .ft{margin-top:8px;border-top:1px solid #777;padding-top:4px;font-size:7.5pt;color:#333}
 }
+#whprint{display:none}
+@media print{
+  /*WHV-CSS-START*/
+  body.whp{background:#fff!important;margin:0}
+  body.whp header,body.whp #app,body.whp #boot,body.whp #login,body.whp .tabs,body.whp .toast,
+  body.whp #rpprint,body.whp #csprint{display:none!important}
+  body.whp #whprint{display:block!important;color:#000;background:#fff}
+  #whprint .vh{font-family:Tahoma,'Noto Sans Arabic',Arial,sans-serif;color:#000;direction:rtl;
+   display:flex;flex-direction:column;min-height:calc(100vh - 20mm)}
+  #whprint .vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;
+   border-bottom:2.5px solid #c8102e;padding-bottom:7px;min-height:60px}
+  #whprint .vbrand{display:flex;align-items:center;gap:9px}
+  #whprint .vlogo{width:52px;height:52px;object-fit:contain}
+  #whprint .v1{font-size:17pt;font-weight:700;line-height:1.15}
+  #whprint .v2{font-size:9pt;color:#555}
+  #whprint .vtype{text-align:left}
+  #whprint .vtype b{display:block;font-size:21pt;font-weight:700;line-height:1.2}
+  #whprint .vtype span{font-size:8pt;color:#666;letter-spacing:.4px}
+  #whprint table.vmeta{width:100%;border-collapse:collapse;margin:8px 0 9px}
+  #whprint table.vmeta td{border:0;padding:3px 0;font-size:10.5pt;text-align:right;width:33.3%;vertical-align:middle}
+  #whprint table.vmeta td b{color:#333}
+  #whprint .vno{font-weight:700;font-size:11pt;border:1px solid #c8102e;border-radius:3px;
+   padding:1px 7px;display:inline-block;direction:ltr}
+  #whprint table.vtb{width:100%;border-collapse:collapse;table-layout:fixed}
+  #whprint table.vtb th,#whprint table.vtb td{border:1px solid #555;padding:4px 5px;font-size:9.6pt;
+   text-align:right;vertical-align:middle;line-height:1.4}
+  #whprint table.vtb thead th{background:#f0eeee;font-weight:700}
+  #whprint table.vtb thead{display:table-header-group}
+  #whprint table.vtb tr{page-break-inside:avoid}
+  #whprint table.vtb td.c{text-align:center}
+  #whprint table.vtb td.num{direction:ltr;text-align:center;white-space:nowrap}
+  #whprint table.vtb td.dsc div{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+  #whprint table.vtb tbody tr.blank td{height:22px}
+  #whprint table.vtb tfoot td{font-weight:700;background:#f7f7f7;font-size:10pt}
+  #whprint .vnotes{margin-top:10px;border:1px solid #555;padding:6px 8px;font-size:9.6pt;
+   flex:0 0 auto;height:140px;overflow:hidden}
+  #whprint .vnotes b{color:#333}
+  #whprint .vsign{display:flex;gap:16px;margin-top:auto;padding-top:34px}
+  #whprint .vsign div{flex:1;text-align:center;font-size:9pt}
+  #whprint .vsign div span{display:block;font-weight:700;margin-bottom:34px;font-size:10pt}
+  #whprint .vsign div i{display:block;border-top:1px dotted #555}
+  #whprint .vfoot{margin-top:16px;border-top:1px solid #777;padding-top:4px;font-size:7.6pt;color:#333;
+   display:flex;justify-content:space-between;gap:10px}
+  /*WHV-CSS-END*/
+}
 #csprint{display:none}
 @media print{
   header,#app,#boot,#login,.tabs,.toast{display:none!important}
@@ -483,8 +528,11 @@ table.rpt button.s{margin:0}
 <label>رقم الإذن<input id="wpermit" name="permit" autocomplete="off" required></label>
 </div>
 <div class="err" id="we"></div><div class="ok" id="wo"></div>
-<button id="wb">تسجيل صرف</button> <button id="wcancel" type="button" class="s" hidden>إلغاء التعديل</button></form>
+<button id="wb">تسجيل صرف</button> <button id="wpr" type="button" class="g" hidden>طباعة الإذن</button> <button id="wcancel" type="button" class="s" hidden>إلغاء التعديل</button></form>
 <div class="bar" style="margin-top:18px"><span id="whc"></span><button id="wrf" type="button" class="g">تحديث</button></div>
+<div class="bar" style="margin-top:10px"><label style="flex:1 1 200px">طباعة إذن برقمه<input id="whpv" inputmode="numeric" autocomplete="off" placeholder="رقم الإذن"></label><button id="whpvgo" type="button" class="g">طباعة</button><label style="display:flex;align-items:center;gap:7px;flex:0 0 auto;white-space:nowrap;font-size:14px;margin:0"><input type="checkbox" id="whlogo" checked style="width:auto;margin:0;flex:0 0 auto"> اللوجو في الطباعة</label><span id="whvc"></span></div>
+<div class="err" id="whve"></div>
+<div id="whvres"></div>
 <div id="wlist"><div class="empty">جاري التحميل...</div></div></section></div>
 <div id="pu" hidden><form id="uf"><h2>مستخدم جديد</h2><div class="grid">
 <label>اسم المستخدم (إنجليزي)<input name="username" required autocomplete="off"></label>
@@ -581,6 +629,7 @@ const backend={
  warehouseMove:m=>call('warehouseMove',m),
  warehouseRecent:(type,limit)=>call('warehouseRecent',{type,limit:limit||20}),
  warehouseEdit:m=>call('warehouseEdit',m),
+ warehouseVoucher:o=>call('warehouseVoucher',o),
  orderLines:on=>call('orderLines',{on}),
  customerStatement:o=>call('customerStatement',o),
  csCustomers:()=>call('csCustomers'),
@@ -1211,10 +1260,11 @@ async function loadWhProducts(force){const c=store.get('fp_wh_products');
  return whProdP}
 function whFillCodes(){$('whCodes').innerHTML=whProducts.map(p=>`<option value="${esc(p.code)}">${esc(p.desc)}</option>`).join('')}
 function whDesc(){const p=whFind($('wcode').value);$('wdesc').value=p?p.desc:(String($('wcode').value||'').trim()?'كود غير موجود':'')}
-function whTypeUi(){const t=WH[whType];document.querySelectorAll('#whf button').forEach(b=>b.classList.toggle('on',b.dataset.w===whType));
+function whTypeUi(){const t=WH[whType];whLastVou=null;if($('wpr'))$('wpr').hidden=true;document.querySelectorAll('#whf button').forEach(b=>b.classList.toggle('on',b.dataset.w===whType));
  $('wpartyBox').firstChild.textContent=t.party;$('wb').textContent=t.btn;$('wo').textContent='';$('we').textContent=''}
 async function openWh(){if(!whCan())return;
  if(!$('wdate').value)$('wdate').value=ymd(new Date());
+ $('whlogo').checked=store.get('fp_vlogo')!=='0';
  whTypeUi();
  try{await loadWhProducts(false)}catch(e){$('we').textContent=msg(e)}
  whRecent();
@@ -1224,8 +1274,8 @@ async function whRecent(){$('wlist').innerHTML='<div class="empty">جاري ال
  try{const r=await backend.warehouseRecent(whType,20);whRender(r)}catch(e){$('wlist').innerHTML='<div class="empty">'+esc(msg(e))+'</div>'}}
 function whRender(r){const items=r.items||[];whItems=items;const ed=!!me&&me.role==='admin';$('whc').textContent=(items.length?items.length+' آخر حركة':'مفيش حركات')+' · '+r.tab;
  if(!items.length){$('wlist').innerHTML='<div class="empty">مفيش حركات '+WH[whType].l+' لسه.</div>';return}
- $('wlist').innerHTML='<div class="wrap rtable"><table><thead><tr><th>التاريخ</th><th>رقم الإذن</th><th>'+WH[whType].party+'</th><th>الكود</th><th>البيان</th><th>الكمية</th><th>O.N</th>'+(ed?'<th></th>':'')+'</tr></thead><tbody>'+
- items.map(i=>`<tr><td data-l="التاريخ">${esc(i.date)}</td><td data-l="رقم الإذن">${esc(i.permit)}</td><td data-l="${WH[whType].party}">${esc(i.party)}</td><td data-l="الكود">${esc(i.code)}</td><td data-l="البيان">${esc(i.desc)}</td><td data-l="الكمية">${fmt(i.qty)}</td><td data-l="O.N">${esc(i.on)}</td>`+(ed?`<td><button class="s" type="button" data-we="${esc(i.row)}">تعديل</button></td>`:'')+'</tr>').join('')+'</tbody></table></div>'}
+ $('wlist').innerHTML='<div class="wrap rtable"><table><thead><tr><th>التاريخ</th><th>رقم الإذن</th><th>'+WH[whType].party+'</th><th>الكود</th><th>البيان</th><th>الكمية</th><th>O.N</th><th></th></tr></thead><tbody>'+
+ items.map(i=>`<tr><td data-l="التاريخ">${esc(i.date)}</td><td data-l="رقم الإذن">${esc(i.permit)}</td><td data-l="${WH[whType].party}">${esc(i.party)}</td><td data-l="الكود">${esc(i.code)}</td><td data-l="البيان">${esc(i.desc)}</td><td data-l="الكمية">${fmt(i.qty)}</td><td data-l="O.N">${esc(i.on)}</td><td style="white-space:nowrap"><button class="s" type="button" data-wp="${esc(i.row)}">طباعة</button>`+(ed?` <button class="s" type="button" data-we="${esc(i.row)}">تعديل</button>`:'')+'</td></tr>').join('')+'</tbody></table></div>'}
 $('wcode').oninput=whDesc;
 $('whf').onclick=e=>{const b=e.target.closest('button');if(!b)return;whType=b.dataset.w;whTypeUi();whRecent()};
 $('wrf').onclick=()=>whRecent();
@@ -1242,9 +1292,13 @@ $('wf').onsubmit=async e=>{e.preventDefault();$('we').textContent='';$('wo').tex
   const r=editing?await backend.warehouseEdit(Object.assign({row:editing.row},body)):await backend.warehouseMove(body);
   $('wo').textContent=(editing?'اتعدّلت في ':'اتسجلت في ')+r.tab+' · صف '+r.row+((r.overwritten&&r.overwritten.length)?(' · كتبت مكان المعادلة: '+r.overwritten.join('، ')):'');
   if(!editing){$('wcode').value='';$('wdesc').value='';$('wqty').value='';$('wpermit').value='';$('won').value='';$('wparty').value='';$('worder').hidden=true}
-  whEndEdit();toast(editing?'اتعدلت الحركة':'اتسجلت حركة '+WH[whType].l);bustIdx();loadIndex(true).catch(()=>{});whRecent()}
+  whEndEdit();
+  if(!editing){whLastVou={type:whType,permit:permit,date:$('wdate').value,party:partyV};$('wpr').hidden=false;$('wpr').textContent='طباعة إذن '+permit}
+  toast(editing?'اتعدلت الحركة':'اتسجلت حركة '+WH[whType].l);bustIdx();loadIndex(true).catch(()=>{});whRecent()}
  catch(x){$('wo').textContent='';$('we').textContent=msg(x);if(!store.get(K))toLogin()}finally{$('wb').disabled=false}};
-$('wlist').onclick=e=>{const b=e.target.closest('button[data-we]');if(!b)return;const it=whItems.filter(x=>String(x.row)===b.dataset.we)[0];if(it)whStartEdit(it)};
+$('wlist').onclick=e=>{const w=e.target.closest('button[data-we]'),p=e.target.closest('button[data-wp]');
+ if(p){const it=whItems.filter(x=>String(x.row)===p.dataset.wp)[0];if(it)whVou({type:whType,permit:it.permit,date:it.date,party:it.party});return}
+ if(!w)return;const it=whItems.filter(x=>String(x.row)===w.dataset.we)[0];if(it)whStartEdit(it)};
 function whStartEdit(it){whEdit={row:it.row};$('worder').hidden=true;
  $('wcode').value=it.code;$('wdesc').value=it.desc||'';$('wqty').value=it.qty;$('wpermit').value=it.permit;
  $('wparty').value=it.party||'';$('won').value=it.on||'';$('wdate').value=it.date||ymd(new Date());
@@ -1252,6 +1306,107 @@ function whStartEdit(it){whEdit={row:it.row};$('worder').hidden=true;
  $('wb').textContent='حفظ التعديل';$('wcancel').hidden=false;$('wo').textContent='';$('we').textContent='';scrollTo(0,0)}
 function whEndEdit(){whEdit=null;$('wmode').hidden=true;$('wcancel').hidden=true;whTypeUi()}
 $('wcancel').onclick=()=>{whEndEdit();$('wo').textContent='';$('we').textContent='';$('worder').hidden=true};
+// ---------- إذن المخزن: الطباعة (صرف / إضافة / مرتجع)
+let whLastVou=null;
+/*WHV-JS-START*/
+const WHV_T={issue:'إذن صرف',receipt:'إذن إضافة',ret:'إذن مرتجع'};
+const WHV_EN={issue:'STORE ISSUE VOUCHER',receipt:'STORE RECEIPT VOUCHER',ret:'STORE RETURN VOUCHER'};
+const WHV_P={issue:'العميل',receipt:'الجهة',ret:'العميل'};
+function whVoucherLogo(){const c=$('whlogo');return !c||c.checked!==false}
+function whVoucherHtml(r){
+ const logo=whVoucherLogo()?csLogo():'',type=r.type||'issue',tab=r.tab||'';
+ const lines=(r.lines||[]).filter(l=>String(l.code||'').trim()||Number(l.qty));
+ const sum=lines.reduce((a,l)=>a+(Number(l.qty)||0),0);
+ const pad=Math.max(0,14-lines.length);
+ const orders=[];lines.forEach(l=>{const v=String(l.on||'').trim();if(v&&orders.indexOf(v)<0)orders.push(v)});
+ const body=lines.map((l,i)=>'<tr><td class="c num">'+(i+1)+'</td>'+
+   '<td class="dsc"><div>'+esc(plain(l.desc))+'</div></td><td class="num">'+nf(l.qty)+'</td>'+
+   '<td class="c num">'+esc(l.on||'')+'</td><td></td></tr>').join('')+
+  Array.from({length:pad},()=>'<tr class="blank"><td class="c"></td><td></td><td></td><td></td><td></td></tr>').join('');
+ const who=(me&&me.username)?me.username:'';
+ return '<div class="vh">'+
+  '<div class="vhead"><div class="vbrand">'+(logo?'<img class="vlogo" src="'+logo+'" alt="">':'')+
+   '<div><div class="v1">فرست بلاست</div><div class="v2">إدارة المخازن · '+esc(tab)+'</div></div></div>'+
+   '<div class="vtype"><b>'+esc(WHV_T[type]||'إذن مخزن')+'</b><span>'+esc(WHV_EN[type]||'')+'</span></div></div>'+
+  '<table class="vmeta"><tr>'+
+   '<td><b>رقم الإذن:</b> <span class="vno">'+esc(r.permit||'')+'</span></td>'+
+   '<td><b>التاريخ:</b> '+esc(dmy(r.date))+'</td>'+
+   '<td><b>المخزن:</b> المخزن الرئيسي</td></tr><tr>'+
+   '<td><b>'+esc(WHV_P[type]||'الجهة')+':</b> '+esc(r.party||'—')+'</td>'+
+   '<td><b>رقم الأوردر:</b> '+(orders.length===1?esc(orders[0]):(orders.length>1?'متعدد ('+orders.length+')':'—'))+'</td>'+
+   '<td><b>عدد البنود:</b> '+lines.length+'</td></tr></table>'+
+  '<table class="vtb"><colgroup><col style="width:6%"><col style="width:56%">'+
+   '<col style="width:13%"><col style="width:11%"><col style="width:14%"></colgroup>'+
+   '<thead><tr><th>م</th><th>البيان</th><th>الكمية</th><th>O.N</th><th>ملاحظات</th></tr></thead>'+
+   '<tbody>'+body+'</tbody>'+
+   '<tfoot><tr><td colspan="2">إجمالي الكمية</td><td class="num">'+nf(sum)+'</td><td colspan="2"></td></tr></tfoot></table>'+
+  '<div class="vnotes"><b>ملاحظات:</b></div>'+
+  '<div class="vsign"><div><span>أمين المخزن</span><i></i></div><div><span>المستلم</span><i></i></div>'+
+   '<div><span>مدير المخازن</span><i></i></div></div>'+
+  '<div class="vfoot"><span>طُبع بواسطة: '+esc(who)+' · '+esc(new Date().toLocaleString('en-GB'))+'</span>'+
+   '<span>فرست بلاست · '+esc(tab)+' · إذن '+esc(r.permit||'')+'</span></div>'+
+  '</div>';
+}
+function whPrintVoucher(r){
+ $('whprint').innerHTML=whVoucherHtml(r);document.body.classList.add('whp');
+ let t=setTimeout(whPrintEnd,120000);
+ function whPrintEnd(){clearTimeout(t);document.body.classList.remove('whp');$('whprint').innerHTML=''}
+ window.addEventListener('afterprint',whPrintEnd,{once:true});
+ window.print()}
+async function whVou(o){
+ try{const r=await backend.warehouseVoucher(o);whLastVou=r;whPrintVoucher(r);return r}
+ catch(e){
+  if(whNoAction(e)){const r=await whVouLocal(o);if(r){whPrintVoucher(r);return r}
+   toast('الإذن ده أقدم من آخر 100 حركة في '+WH[o.type||whType].l);return null}
+  toast(msg(e));return null}}
+const whNoAction=e=>!!(e&&e.code==='server'&&/unknown action/i.test(e.message||''));
+// من غير دالة السيرفر: بنجمّع الإذن من آخر 100 حركة اللي البرنامج بيجيبها أصلًا.
+// لو الإذن بيتقطع عند أقدم حركة في القايمة، بنرفض نطبعه بدل ما نطبع إذن ناقص.
+async function whVouLocal(o){
+ const type=o.type||whType,res=await backend.warehouseRecent(type,100),items=(res.items||[]).slice();
+ const key=String(o.permit===null||o.permit===undefined?'':o.permit).trim();
+ const same=items.filter(x=>String(x.permit).trim()===key&&(!o.date||x.date===o.date)&&(!o.party||String(x.party).trim()===String(o.party).trim()));
+ if(!same.length)return null;
+ const oldest=items[items.length-1];
+ if(same.some(x=>String(x.row)===String(oldest.row)))return null;
+ const lines=same.slice().reverse().map((x,i)=>({n:i+1,row:x.row,code:x.code,desc:x.desc,qty:x.qty,on:x.on}));
+ return {type:type,tab:res.tab,permit:key,date:same[0].date,party:same[0].party,on:same[0].on||'',
+  total:lines.reduce((a,l)=>a+(Number(l.qty)||0),0),groups:[],lines:lines};
+}
+async function whVouLookup(){
+ const p=$('whpv').value.trim();$('whve').textContent='';$('whvres').innerHTML='';$('whvc').textContent='';
+ if(!p){$('whve').textContent='اكتب رقم الإذن الأول';return}
+ $('whvc').textContent='جاري البحث...';
+ try{let r;
+  try{r=await backend.warehouseVoucher({type:whType,permit:p})}
+  catch(e){
+   if(!whNoAction(e))throw e;
+   const res=await backend.warehouseRecent(whType,100),items=res.items||[];
+   const same=items.filter(x=>String(x.permit).trim()===p);
+   if(!same.length){$('whvc').textContent='';$('whve').textContent='مفيش إذن بالرقم ده في آخر 100 حركة '+WH[whType].l;return}
+   const seen={},gl=[];
+   same.forEach(x=>{const k=x.date+'|'+x.party;if(!seen[k]){seen[k]=1;gl.push({date:x.date,party:x.party,count:same.filter(y=>y.date+'|'+y.party===k).length})}});
+   r={type:whType,tab:res.tab,permit:p,groups:gl,lines:[],date:'',party:''};
+  }
+  $('whvc').textContent='';
+  if((r.groups||[]).length>1){
+   $('whvres').innerHTML='<div class="box" style="padding:12px;margin:10px 0"><b>الرقم ده مستخدم في أكتر من إذن.</b> اختار الإذن اللي عايز تطبعه:'+
+    '<div class="wrap rtable" style="margin-top:8px"><table><thead><tr><th>التاريخ</th><th>'+WH[whType].party+'</th><th>بنود</th><th></th></tr></thead><tbody>'+
+    r.groups.map(g=>'<tr><td data-l="التاريخ">'+esc(dmy(g.date))+'</td><td data-l="'+WH[whType].party+'">'+esc(g.party)+'</td><td data-l="بنود">'+g.count+'</td>'+
+     '<td><button class="s" type="button" data-vd="'+esc(g.date)+'" data-vy="'+esc(g.party)+'">طباعة</button></td></tr>').join('')+
+    '</tbody></table></div></div>';return}
+  whPrintVoucher(r);
+ }catch(e){$('whvc').textContent='';$('whve').textContent=msg(e)}}
+$('whlogo').onchange=()=>{store.set('fp_vlogo',$('whlogo').checked?'1':'0')};
+$('whpvgo').onclick=whVouLookup;
+$('whpv').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();whVouLookup()}};
+$('whvres').onclick=async e=>{const b=e.target.closest('button[data-vd]');if(!b)return;
+ const o={type:whType,permit:$('whpv').value.trim(),date:b.dataset.vd,party:b.dataset.vy};
+ try{const r=await backend.warehouseVoucher(o);whPrintVoucher(r)}
+ catch(x){if(whNoAction(x)){const r=await whVouLocal(o);if(r)whPrintVoucher(r);else $('whve').textContent='الإذن ده أقدم من آخر 100 حركة';return}$('whve').textContent=msg(x)}};
+$('wpr').onclick=()=>{if(!whLastVou){toast('لسه مسجلتش حركة');return}whVou(whLastVou)};
+/*WHV-JS-END*/
+
 // ---------- الأوردر: بجيب بنوده والباقي منه أوتوماتيك
 let whOrder=null;
 async function whLoadOrder(){const on=Number($('won').value.trim());
@@ -1633,6 +1788,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 </script>
 <div id="rpprint"></div>
 <div id="csprint"></div>
+<div id="whprint"></div>
 </body>
 </html>
 
