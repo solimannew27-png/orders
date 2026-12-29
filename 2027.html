@@ -180,6 +180,7 @@ small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
 
 /* ---------- الشاشة الرئيسية (اختر القسم) ---------- */
 .home{max-width:1040px;margin:0 auto}
+body.bod [data-ed],body.bod [data-rq]{display:none!important}
 .home h2.pick{font-size:15px;font-weight:600;color:var(--muted);margin:2px 4px 6px}
 .sec{font-size:13px;font-weight:700;color:var(--accent);margin:12px 4px 6px}
 .sumcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin:0 0 8px;box-shadow:var(--shadow)}
@@ -677,7 +678,7 @@ table.rpt button.s{margin:0}
 <div id="pu" hidden><form id="uf"><h2>مستخدم جديد</h2><div class="grid">
 <label>اسم المستخدم (إنجليزي)<input name="username" required autocomplete="off"></label>
 <label>كلمة السر (6 حروف أو أكتر)<input name="password" type="password" required autocomplete="new-password"></label>
-<label>الدور<select name="access"><option value="sales">مبيعات (أوردرات + مخزون)</option><option value="store">مخازن (المخازن + المخزون)</option><option value="admin">أدمن (كله)</option></select></label>
+<label>الدور<select name="access"><option value="sales">مبيعات (أوردرات + مخزون)</option><option value="store">مخازن (المخازن + المخزون)</option><option value="admin">أدمن (كله)</option><option value="bod">BOD (قراءة فقط: أوردرات وأرصدة وتقارير)</option></select></label>
 <label>المخزن الرئيسي<select name="whMain"><option value="">بدون</option><option value="main_products">الرئيسي · منتجات</option><option value="main_materials">الرئيسي · خامات</option><option value="main">الرئيسي · منتجات وخامات</option></select></label> <label>المخزن الفرعي<select name="whSub"><option value="">بدون</option><option value="branch_products">الفرعي · منتجات</option><option value="branch_materials">الفرعي · خامات</option><option value="branch">الفرعي · منتجات وخامات</option></select></label>
 <label>حرف المبيعات (SALES)<select name="sales" id="salesSel"><option value="">بدون</option><option value="Y">Y - آية</option><option value="R">R - ريم</option><option value="S">S - سليمان</option><option value="N">N - ناجي</option><option value="A">A</option><option value="E">E</option><option value="__other">حرف تاني…</option></select></label><label id="salesOtherBox" hidden>الحرف (A-Z)<input name="salesOther" id="salesOther" maxlength="1" placeholder="A" style="text-transform:uppercase" autocomplete="off"></label></div>
 <div class="err" id="ue"></div><button>إضافة</button></form>
@@ -831,7 +832,7 @@ async function loadUsers(){try{users=await backend.users();renderUsers()}catch(e
 function toLogin(){me=null;bal=null;clearInterval(timer);$('boot').hidden=true;show('login')}
 const SEC_TITLES={po:'الأوردرات',pp:'المنتجات',pcust:'منتجات العميل',pu:'المستخدمين',pe:'طلبات التعديل',pt:'التقارير',pb:'أرصدة العملاء',pwh:'المخازن',pst:'أرصدة المخزون',pcnt:'الجرد',pcs:'كشف حساب',pk:'أكواد المنتجات'};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
-function poView(m){$('f').hidden=m!=='new';$('polist').hidden=m!=='list'}
+function poView(m){if(me&&accessOf(me)==='bod')m='list';$('f').hidden=m!=='new';$('polist').hidden=m!=='list'}
 function listView(){poView('list');$('bt').textContent='قائمة الأوردرات'}
 function setBadge(n){const b=$('rbd');b.textContent=n;b.hidden=!n}
 async function refreshBadge(){if(!me||me.role!=='admin')return;try{const r=await backend.editRequests('pending');setBadge((r.counts||{}).pending||0)}catch(e){}}
@@ -862,11 +863,13 @@ async function enter(u){me=u;cacheOwner(u.username);const acc=accessOf(u),adm=ac
  whStoreUi();
  $('who').textContent=u.username;
  // مصفوفة الأقسام: مين يشوف إيه — نفس تقسيم 2026 (أمين المخزن / مبيعات / أدمن)
- const ALLOW={po:['sales','admin'],pp:['sales','admin'],pcust:['sales','admin'],pcs:['sales','admin'],pf:['store','sales','admin'],pwh:['store','admin'],pst:['store','sales','admin'],pu:['admin'],pk:['admin'],pe:['admin'],pt:['admin'],pb:['admin'],pnt:['admin'],pcnt:['admin']};
+ const ALLOW={po:['sales','admin','bod'],pp:['sales','admin'],pcust:['sales','admin'],pcs:['sales','admin','bod'],pf:['store','sales','admin','bod'],pwh:['store','admin'],pst:['store','sales','admin','bod'],pu:['admin'],pk:['admin'],pe:['admin'],pt:['admin','bod'],pb:['admin','bod'],pnt:['admin'],pcnt:['admin']};
  const can=t=>(ALLOW[t]||['admin']).indexOf(acc)>=0;
  document.querySelectorAll('.tabs button').forEach(b=>{b.hidden=!can(b.dataset.t)});
  document.querySelectorAll('#home .card[data-t]').forEach(c=>{c.hidden=!can(c.dataset.t)});
  ['ordsec','qsec','adm'].forEach(g=>{const box=$(g);if(!box)return;const cs=[].slice.call(box.querySelectorAll('.card[data-t]'));box.hidden=cs.length?cs.every(c=>c.hidden):false});
+ document.body.classList.toggle('bod',acc==='bod');
+ if(acc==='bod')document.querySelectorAll('#home .card[data-t="po"][data-m="new"]').forEach(c=>c.hidden=true);
  $('count').hidden=store;
  show('app');
  if(typeof pushInit==='function')pushInit();
@@ -963,9 +966,9 @@ const salesLabel=v=>{v=String(v||'').toUpperCase();return v?(SALES_NAMES[v]?v+' 
 $('salesSel').onchange=()=>{$('salesOtherBox').hidden=$('salesSel').value!=='__other';if(!$('salesOtherBox').hidden)$('salesOther').focus()};
 const MAIN_OPTS=[['','بدون'],['main_products','الرئيسي · منتجات'],['main_materials','الرئيسي · خامات'],['main','الرئيسي · منتجات وخامات']];
 const SUB_OPTS=[['','بدون'],['branch_products','الفرعي · منتجات'],['branch_materials','الفرعي · خامات'],['branch','الفرعي · منتجات وخامات']];
-function renderUsers(){const ACCESS_AR={admin:'أدمن',sales:'مبيعات',store:'مخازن'};
+function renderUsers(){const ACCESS_AR={admin:'أدمن',sales:'مبيعات',store:'مخازن',bod:'BOD'};
 $('urows').innerHTML=users.sort((a,b)=>a.username.localeCompare(b.username)).map(u=>{const acc=accessOf(u);
- return `<tr><td>${esc(u.username)}</td><td><select class="urole" data-u="${esc(u.username)}"${u.username===me.username?' disabled':''}>${['admin','sales','store'].map(k=>`<option value="${k}"${k===acc?' selected':''}>${ACCESS_AR[k]}</option>`).join('')}</select></td><td><div style="display:flex;flex-direction:column;gap:4px"><select class="ubm" title="المخزن الرئيسي" data-u="${esc(u.username)}"${acc==='admin'?' disabled':''}>${MAIN_OPTS.map(([k,l])=>`<option value="${k}"${(u.wh_main||'')===k?' selected':''}>${l}</option>`).join('')}</select><select class="ubs" title="المخزن الفرعي" data-u="${esc(u.username)}"${acc==='admin'?' disabled':''}>${SUB_OPTS.map(([k,l])=>`<option value="${k}"${(u.wh_sub||'')===k?' selected':''}>${l}</option>`).join('')}</select></div></td><td>${esc(salesLabel(u.sales)||'—')}</td><td>${u.disabled?'متعطّل':'شغّال'}</td><td><button class="s" data-sl="${esc(u.username)}">الحرف</button>${u.username===me.username?'':` <button class="s" data-tg="${esc(u.username)}">${u.disabled?'تفعيل':'تعطيل'}</button> <button class="s" data-rp="${esc(u.username)}">كلمة سر جديدة</button> <button class="s" data-du="${esc(u.username)}">حذف</button>`}</td></tr>`}).join('')}
+ return `<tr><td>${esc(u.username)}</td><td><select class="urole" data-u="${esc(u.username)}"${u.username===me.username?' disabled':''}>${['admin','sales','store','bod'].map(k=>`<option value="${k}"${k===acc?' selected':''}>${ACCESS_AR[k]}</option>`).join('')}</select></td><td><div style="display:flex;flex-direction:column;gap:4px"><select class="ubm" title="المخزن الرئيسي" data-u="${esc(u.username)}"${acc==='admin'?' disabled':''}>${MAIN_OPTS.map(([k,l])=>`<option value="${k}"${(u.wh_main||'')===k?' selected':''}>${l}</option>`).join('')}</select><select class="ubs" title="المخزن الفرعي" data-u="${esc(u.username)}"${acc==='admin'?' disabled':''}>${SUB_OPTS.map(([k,l])=>`<option value="${k}"${(u.wh_sub||'')===k?' selected':''}>${l}</option>`).join('')}</select></div></td><td>${esc(salesLabel(u.sales)||'—')}</td><td>${u.disabled?'متعطّل':'شغّال'}</td><td><button class="s" data-sl="${esc(u.username)}">الحرف</button>${u.username===me.username?'':` <button class="s" data-tg="${esc(u.username)}">${u.disabled?'تفعيل':'تعطيل'}</button> <button class="s" data-rp="${esc(u.username)}">كلمة سر جديدة</button> <button class="s" data-du="${esc(u.username)}">حذف</button>`}</td></tr>`}).join('')}
 $('urows').onchange=async e=>{const sel=e.target.closest('select.urole,select.ubm,select.ubs');if(!sel)return;
  try{const k=sel.classList.contains('ubm')?{whMain:sel.value}:(sel.classList.contains('ubs')?{whSub:sel.value}:{access:sel.value});await backend.updateUser(sel.dataset.u,k);loadUsers()}catch(x){alert(msg(x));loadUsers()}};
 $('uf').onsubmit=async e=>{e.preventDefault();$('ue').textContent='';const b=Object.fromEntries(new FormData(e.target));b.username=b.username.trim().toLowerCase();
@@ -1397,7 +1400,7 @@ $('kf').onsubmit=async e=>{
  finally{$('kb').disabled=!CD.full}
 };
 
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='pwh')pwhGuard();document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const id of ['po','pp','pcust','pu','pe','pt','pb','pnt','pwh','pst','pcnt','pf','pcs','pk'])$(id).hidden=id!==b.dataset.t;if(b.dataset.t==='pe'){reqFilter='pending';$('rmsg').textContent='';loadRequests()}if(b.dataset.t==='pt')openReports();if(b.dataset.t==='pcust')loadCustNames();if(b.dataset.t==='pb')loadBalances();if(b.dataset.t==='pwh')openWh();if(b.dataset.t==='pst')openStock();if(b.dataset.t==='pcnt')openCount();if(b.dataset.t==='pf')openFind();if(b.dataset.t==='pcs')openCs();if(b.dataset.t==='pk')openCodes();if(b.dataset.t==='pnt')openNotify()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='pwh')pwhGuard();document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));for(const id of ['po','pp','pcust','pu','pe','pt','pb','pnt','pwh','pst','pcnt','pf','pcs','pk'])$(id).hidden=id!==b.dataset.t;if(b.dataset.t==='po'&&me&&accessOf(me)==='bod')poView('list');if(b.dataset.t==='pe'){reqFilter='pending';$('rmsg').textContent='';loadRequests()}if(b.dataset.t==='pt')openReports();if(b.dataset.t==='pcust')loadCustNames();if(b.dataset.t==='pb')loadBalances();if(b.dataset.t==='pwh')openWh();if(b.dataset.t==='pst')openStock();if(b.dataset.t==='pcnt')openCount();if(b.dataset.t==='pf')openFind();if(b.dataset.t==='pcs')openCs();if(b.dataset.t==='pk')openCodes();if(b.dataset.t==='pnt')openNotify()});
 async function loadBalances(){
   $('be').textContent='';$('bout').innerHTML='<div class="empty">جاري التحميل...</div>';
   try{bal=(await backend.balances()).customers||[]}catch(e){bal=null;$('be').textContent=e.message||(e.code==='network'?'مفيش اتصال، أو السيرفر مردّش بشكل صحيح. لو الإنترنت شغال فغالبًا صلاحية الشيت الجديد لسه ما اتوافقش عليها من Apps Script، أو النشر مش متحدّث.':'حصلت مشكلة في تحميل الأرصدة');$('bout').innerHTML='';return}
@@ -2049,6 +2052,7 @@ const FCM_SDK='https://www.gstatic.com/firebasejs/13.5.1/';
 let pushCfg=null,pushApp=null;
 function pushState(on){if(!$('pushst'))return;$('pushst').textContent=on?'مربوط على الموبايل ده':'مش مربوط';$('pushon').hidden=!!on;$('pushoff').hidden=!on}
 async function pushInit(){
+ if(me&&accessOf(me)==='bod')return;
  const card=$('pushcard');if(!card)return;
  let info;try{info=await backend.pushInfo()}catch(e){return}
  pushCfg=info||null;
