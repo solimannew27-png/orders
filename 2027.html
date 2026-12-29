@@ -718,7 +718,7 @@ const whKey=()=>whBranch+'_'+whStore;
 const whCacheKeys=()=>WH_BRANCHES.flatMap(b=>WH_STORES.map(s=>['fp_stock_'+b.k+'_'+s.k,'fp_wh_products_'+b.k+'_'+s.k])).flat();
 async function call(action,data={}){
  let r,t;
- try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:store.get(K),...data})});t=await r.text()}
+ try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...data,token:store.get(K)})});t=await r.text()}
  catch(e){throw {code:'network'}}
  let j;try{j=JSON.parse(t)}catch(e){throw {code:'network'}}
  if(j.error){if(j.error==='login required')store.del(K);throw {code:'server',message:j.error}}
@@ -1986,7 +1986,7 @@ async function openNotify(){
  try{renderNotify(await backend.notifyInfo())}catch(e){$('ntout').innerHTML='';$('nte').textContent=msg(e)}
 }
 function renderNotify(r){
- const inp=$('nttok');if(inp){inp.value='';inp.placeholder=r.token?'توكن البوت مسجل — اكتب غيره للتغيير':'توكن بوت تلجرام'}
+ const inp=$('nttok');if(inp){inp.value='';inp.placeholder=r.bot?'توكن البوت مسجل — اكتب غيره للتغيير':'توكن بوت تلجرام'}
  $('ntmeta').textContent=(r.trigger?'التنبيه اليومي متظبط':'التنبيه لسه مش متظبط')+' · '+r.hour+':00';
  const reps=(r.reps||[]).map(x=>`<tr><td data-l="الحرف">${esc(x.letter)}</td><td data-l="المندوب">${esc(x.name||'—')}</td><td data-l="عملاء">${x.customers}</td><td data-l="المستحق">${nf(x.due)}</td></tr>`).join('');
  const users=(r.users||[]).map(u=>`<tr><td data-l="المستخدم">${esc(u.username)}</td><td data-l="الحرف">${esc(u.letter||'—')}</td><td data-l="تلجرام">${esc(u.tg||'—')}</td>
@@ -2005,7 +2005,7 @@ if($('ntout'))$('ntout').onclick=async e=>{
 if($('ntsav'))$('ntsav').onclick=async()=>{
  const v=$('nttok').value.trim(),e1=$('nte'),ok=$('ntok2');e1.textContent='';ok.textContent='';
  if(!v){e1.textContent='اكتب التوكن';return}
- try{renderNotify(await backend.notifySave({token:v}));ok.textContent='التوكن اتحفظ'}catch(x){e1.textContent=msg(x)}
+ try{renderNotify(await backend.notifySave({bot:v}));ok.textContent='التوكن اتحفظ'}catch(x){e1.textContent=msg(x)}
 };
 if($('ntpull'))$('ntpull').onclick=async()=>{
  const e1=$('nte'),ok=$('ntok2');e1.textContent='';ok.textContent='';$('ntpull').disabled=true;
