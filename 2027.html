@@ -558,12 +558,13 @@ table.rpt button.s{margin:0}
 <label>الكمية<input name="qty" type="number" min="0" step="any" required inputmode="decimal"></label>
 <label>السعر<input name="price" type="number" min="0" step="0.01" required inputmode="decimal"></label>
 <label>كاش / آجل<select name="pay" required><option value="" disabled selected>اختر</option><option>كاش</option><option>آجل</option></select></label>
-<label>طول الشاليمو<input name="len" required autocomplete="off"></label>
+<label id="lcapn"><span id="capnl">Cap</span><input name="capn" id="capn" autocomplete="off"></label>
+<label id="llen"><span id="olenl">طول الشاليمو</span><input name="len" id="olen" autocomplete="off"></label>
 <label>لون النوزل (اختياري)<input name="noz" autocomplete="off"></label>
-<label>لون الأوفر كاب (اختياري)<input name="cap" autocomplete="off"></label></div>
+<label>لون الأوفر كاب (اختياري)<input name="cap" autocomplete="off"></label></div><div id="typnote" style="font-size:12.5px;font-weight:700;color:#0e7490;margin:0 0 8px"></div>
 <div class="err" id="fe"></div><div class="ok" id="fo"></div><button id="fb">حفظ الأوردر</button> <button id="fc" type="button" class="s" hidden>إلغاء التعديل</button></form>
 <section id="polist"><div class="bar"><input id="q" placeholder="بحث بالعميل أو الكود أو البيان أو الرقم"><button id="rf" type="button" class="g">تحديث</button><button id="csv" type="button">تصدير CSV</button></div>
-<div class="wrap"><table><thead><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>الكود</th><th>البيان</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>كاش/آجل</th><th>الشاليمو</th><th>النوزل</th><th>الأوفر كاب</th><th>اتسجل بواسطة</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="wrap"><table><thead><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>الكود</th><th>البيان</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>كاش/آجل</th><th>Cap</th><th>الشاليمو</th><th>النوزل</th><th>الأوفر كاب</th><th>اتسجل بواسطة</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="bar" style="margin-top:8px"><button id="more" type="button" class="g" hidden>عرض المزيد</button></div>
 <small>بيعرض آخر ٤٠٠ بند محفوظين على الجهاز، والبحث بيفلتر فيهم فوراً. الأوردر بيتسجل في أول صف مرقّم فاضي في شيت الأوردرات.</small></section></div>
 <div id="pf" hidden><section><h2>استعلام برقم الأوردر</h2>
@@ -850,38 +851,53 @@ function endEdit(){editing=null;reqMode=null;f.reset();f.len.required=true;$('de
 $('fc').onclick=()=>{endEdit();$('fe').textContent=$('fo').textContent='';listView()};
 function startEdit(on){const o=orders.find(x=>String(x.on)===String(on));if(!o)return;editing=o.on;poView('new');$('bt').textContent='تعديل أوردر';
  f.customer.value=o.customer;f.code.value=o.code;updateDesc();f.qty.value=o.qty;f.price.value=o.price;f.pay.value=o.cash?'كاش':'آجل';
- f.len.value=o.len||'';f.noz.value=o.noz||'';f.cap.value=o.cap||'';
+ f.capn.value=o.capn||'';f.len.value=o.len||'';f.noz.value=o.noz||'';f.cap.value=o.cap||'';syncOrderReq();
  $('fb').textContent='حفظ التعديل (أوردر '+o.on+')';$('fc').hidden=false;$('fe').textContent=$('fo').textContent='';scrollTo(0,0)}
 $('rows').onclick=e=>{const d=e.target.dataset;if(d.rq)return startRequest(d.rq);if(d.ed)startEdit(d.ed)};
 function startRequest(on){const o=orders.find(x=>String(x.on)===String(on));if(!o)return;editing=null;reqMode=o.on;poView('new');$('bt').textContent='طلب تعديل';
  f.customer.value=o.customer;f.code.value=o.code;updateDesc();f.qty.value=o.qty;f.price.value=o.price;f.pay.value=o.cash?'كاش':'آجل';
- f.len.value=o.len||'';f.noz.value=o.noz||'';f.cap.value=o.cap||'';
- f.len.required=!!String(o.len||'').trim();
+ f.capn.value=o.capn||'';f.len.value=o.len||'';f.noz.value=o.noz||'';f.cap.value=o.cap||'';syncOrderReq();
+ if(!$('olen').required)$('olen').required=!!String(o.len||'').trim();
  $('fh').textContent='طلب تعديل على أوردر '+o.on;$('rmode').hidden=false;
  $('rmode').textContent='عدّل الخانات اللي عايزها وابعت الطلب. مفيش أي حاجة بتتسجل على الأوردر لحد ما الأدمن يوافق.';
  $('fb').textContent='إرسال طلب التعديل';$('fc').hidden=false;$('fe').textContent=$('fo').textContent='';scrollTo(0,0)}
+// تصنيف الصنف من البيان: عبوة -> Cap إجباري، بامب/سبراى (واوتوميزر) -> طول الشاليمو إجباري
+function orderTypeOf(d){const s=String(d||'');if(/عبو[ةه]/.test(s))return 'box';if(/بامب|سبر[اىي]|اوتوميزر/.test(s))return 'pump';return ''}
+function syncOrderReq(){
+ const t=orderTypeOf($('desc').value),cap=$('capn'),len=$('olen');
+ const needCap=t==='box',needLen=t==='pump';
+ if(cap)cap.required=needCap; if(len)len.required=needLen;
+ const cl=$('capnl'),ll=$('olenl'),nt=$('typnote');
+ if(cl)cl.textContent=needCap?'Cap *':'Cap';
+ if(ll)ll.textContent=needLen?'طول الشاليمو *':'طول الشاليمو';
+ if(nt)nt.textContent=needCap?'الصنف ده عبوة: خانة Cap إجبارية':(needLen?'الصنف ده بامب/سبراى: طول الشاليمو إجباري':'');
+}
 function updateDesc(){const c=$('code').value,p=findP(c);$('desc').value=p?p.name:(c.trim()?'كود غير موجود':'')}
 $('code').oninput=updateDesc;
+$('code').addEventListener('input',()=>setTimeout(syncOrderReq,0));
 f.onsubmit=async e=>{e.preventDefault();$('fe').textContent=$('fo').textContent='';if(!products.length){try{await loadProducts(false)}catch(e){}}
  const b=Object.fromEntries(new FormData(f)),p=findP(b.code),qty=+b.qty,price=+b.price;
  if(!p){$('fe').textContent='الكود مش موجود في قائمة المنتجات';return}
  if(!b.customer.trim()||!(qty>0)||!(price>=0)){$('fe').textContent='بيانات ناقصة';return}
+ const tp=orderTypeOf($('desc').value);
+ if(tp==='box'&&!String(b.capn||'').trim()){$('fe').textContent='الصنف ده عبوة — لازم تكتب Cap';return}
+ if(tp==='pump'&&!String(b.len||'').trim()){$('fe').textContent='الصنف ده بامب/سبراى — لازم تكتب طول الشاليمو';return}
  $('fb').disabled=true;$('fo').textContent=reqMode?'جاري إرسال الطلب...':'جاري الحفظ...';
- try{const o={customer:b.customer.trim(),code:p.code,qty,price,cash:b.pay==='كاش',len:b.len.trim(),noz:b.noz.trim(),cap:b.cap.trim()};
+ try{const o={customer:b.customer.trim(),code:p.code,qty,price,cash:b.pay==='كاش',capn:(b.capn||'').trim(),len:(b.len||'').trim(),noz:(b.noz||'').trim(),cap:(b.cap||'').trim()};
   if(reqMode){o.on=reqMode;const r=await backend.requestEdit(reqMode,o);endEdit();toast('وصل طلب التعديل على أوردر '+r.on+' ومستني موافقة الأدمن');listView();refreshBadge()}
   else if(editing){o.on=editing;const r=await backend.editOrder(o);endEdit();toast('اتعدّل أوردر '+r.on);listView()}
-  else{const r=await backend.addOrder(o);f.reset();$('desc').value='';$('fo').textContent='اتسجل برقم '+r.on;toast('اتسجل أوردر برقم '+r.on)}
+  else{const r=await backend.addOrder(o);f.reset();$('desc').value='';syncOrderReq();$('fo').textContent='اتسجل برقم '+r.on;toast('اتسجل أوردر برقم '+r.on)}
   bustIdx();await loadOrders(true)}
  catch(x){$('fo').textContent='';$('fe').textContent=msg(x);if(!store.get(K))toLogin()}finally{$('fb').disabled=false}};
 let listCap=80;
 function render(){const t=$('q').value.trim().toUpperCase();
  const l=orders.filter(o=>!t||[o.on,o.customer,o.code,o.desc].join(' ').toUpperCase().includes(t));
- $('rows').innerHTML=l.slice(0,listCap).map(o=>`<tr><td>${esc(o.on)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.code)}</td><td>${esc(o.desc)}</td><td>${fmt(o.qty)}</td><td>${money(o.price)}</td><td>${money(o.total)}</td><td>${o.cash?'كاش':'آجل'}</td><td>${esc(o.len)}</td><td>${esc(o.noz)}</td><td>${esc(o.cap)}</td><td>${esc(o.enteredBy)}</td><td><button class="s" data-rq="${esc(o.on)}">طلب تعديل</button>${me&&me.role==='admin'?` <button class="s" data-ed="${esc(o.on)}">تعديل</button>`:''}</td></tr>`).join('');
+ $('rows').innerHTML=l.slice(0,listCap).map(o=>`<tr><td>${esc(o.on)}</td><td>${esc(o.date)}</td><td>${esc(o.customer)}</td><td>${esc(o.code)}</td><td>${esc(o.desc)}</td><td>${fmt(o.qty)}</td><td>${money(o.price)}</td><td>${money(o.total)}</td><td>${o.cash?'كاش':'آجل'}</td><td>${esc(o.capn)}</td><td>${esc(o.len)}</td><td>${esc(o.noz)}</td><td>${esc(o.cap)}</td><td>${esc(o.enteredBy)}</td><td><button class="s" data-rq="${esc(o.on)}">طلب تعديل</button>${me&&me.role==='admin'?` <button class="s" data-ed="${esc(o.on)}">تعديل</button>`:''}</td></tr>`).join('');
  $('count').textContent=orders.length+' بند';renderHome();
  $('more').hidden=l.length<=listCap;$('more').textContent='عرض المزيد ('+(l.length-listCap)+')'}
 $('q').oninput=render;$('rf').onclick=()=>loadOrders(true);
 $('more').onclick=()=>{listCap+=120;render()};
-$('csv').onclick=()=>{const h=['on','date','customer','code','desc','qty','price','total','cash','len','noz','cap','enteredBy'];
+$('csv').onclick=()=>{const h=['on','date','customer','code','desc','qty','price','total','cash','capn','len','noz','cap','enteredBy'];
  const q=v=>'"'+String(v??'').replace(/"/g,'""').replace(/^([=+\-@])/,"'$1")+'"';
  const c=[h.join(',')].concat(orders.map(o=>h.map(k=>q(k==='cash'?(o.cash?'كاش':'آجل'):o[k])).join(','))).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download='orders.csv';a.click()};
