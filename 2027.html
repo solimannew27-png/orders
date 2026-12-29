@@ -1468,6 +1468,7 @@ function whVoucherHtml(r){
   '</div>';
 }
 function whPrintVoucher(r){
+ if(!r||!(r.lines||[]).length){toast('الإذن مش موجود');const e=$('whve');if(e)e.textContent='الإذن مش موجود';return false}
  $('whprint').innerHTML=whVoucherHtml(r);document.body.classList.add('whp');
  let t=setTimeout(whPrintEnd,120000);
  function whPrintEnd(){clearTimeout(t);document.body.classList.remove('whp');$('whprint').innerHTML=''}
@@ -1493,30 +1494,39 @@ async function whVouLocal(o){
  return {type:type,tab:res.tab,permit:key,date:same[0].date,party:same[0].party,on:same[0].on||'',
   total:lines.reduce((a,l)=>a+(Number(l.qty)||0),0),groups:[],lines:lines};
 }
+function whVouChooser(gl){
+ $('whvres').innerHTML='<div class="box" style="padding:12px;margin:10px 0"><b>الرقم ده مستخدم في أكتر من إذن.</b> اختار الإذن اللي عايز تطبعه:'+
+  '<div class="wrap rtable" style="margin-top:8px"><table><thead><tr><th>التاريخ</th><th>'+WH[whType].party+'</th><th>بنود</th><th></th></tr></thead><tbody>'+
+  gl.map(g=>'<tr><td data-l="التاريخ">'+esc(dmy(g.date))+'</td><td data-l="'+WH[whType].party+'">'+esc(g.party)+'</td><td data-l="بنود">'+g.count+'</td>'+
+   '<td><button class="s" type="button" data-vd="'+esc(g.date)+'" data-vy="'+esc(g.party)+'">طباعة</button></td></tr>').join('')+
+  '</tbody></table></div></div>'}
 async function whVouLookup(){
  const p=$('whpv').value.trim();$('whve').textContent='';$('whvres').innerHTML='';$('whvc').textContent='';
  if(!p){$('whve').textContent='اكتب رقم الإذن الأول';return}
  $('whvc').textContent='جاري البحث...';
- try{let r;
-  try{r=await backend.warehouseVoucher({type:whType,permit:p})}
-  catch(e){
-   if(!whNoAction(e))throw e;
+ let r;
+ try{r=await backend.warehouseVoucher({type:whType,permit:p})}
+ catch(e){
+  if(!whNoAction(e)){$('whvc').textContent='';$('whve').textContent=msg(e);return}
+  // مفيش دالة السيرفر: بندور في آخر 100 حركة بس. لو الإذن مش كامل أو مش موجود، بنقول كده ومش بنطبع.
+  try{
    const res=await backend.warehouseRecent(whType,100),items=res.items||[];
    const same=items.filter(x=>String(x.permit).trim()===p);
-   if(!same.length){$('whvc').textContent='';$('whve').textContent='مفيش إذن بالرقم ده في آخر 100 حركة '+WH[whType].l;return}
+   $('whvc').textContent='';
+   if(!same.length){$('whve').textContent='الإذن '+p+' مش موجود في آخر 100 حركة '+WH[whType].l;return}
    const seen={},gl=[];
    same.forEach(x=>{const k=x.date+'|'+x.party;if(!seen[k]){seen[k]=1;gl.push({date:x.date,party:x.party,count:same.filter(y=>y.date+'|'+y.party===k).length})}});
-   r={type:whType,tab:res.tab,permit:p,groups:gl,lines:[],date:'',party:''};
-  }
-  $('whvc').textContent='';
-  if((r.groups||[]).length>1){
-   $('whvres').innerHTML='<div class="box" style="padding:12px;margin:10px 0"><b>الرقم ده مستخدم في أكتر من إذن.</b> اختار الإذن اللي عايز تطبعه:'+
-    '<div class="wrap rtable" style="margin-top:8px"><table><thead><tr><th>التاريخ</th><th>'+WH[whType].party+'</th><th>بنود</th><th></th></tr></thead><tbody>'+
-    r.groups.map(g=>'<tr><td data-l="التاريخ">'+esc(dmy(g.date))+'</td><td data-l="'+WH[whType].party+'">'+esc(g.party)+'</td><td data-l="بنود">'+g.count+'</td>'+
-     '<td><button class="s" type="button" data-vd="'+esc(g.date)+'" data-vy="'+esc(g.party)+'">طباعة</button></td></tr>').join('')+
-    '</tbody></table></div></div>';return}
-  whPrintVoucher(r);
- }catch(e){$('whvc').textContent='';$('whve').textContent=msg(e)}}
+   if(gl.length>1){whVouChooser(gl);return}
+   r=await whVouLocal({type:whType,permit:p,date:gl[0].date,party:gl[0].party});
+   if(!r){$('whve').textContent='الإذن '+p+' مش متاح كامل من البرنامج دلوقتي';return}
+   whPrintVoucher(r);
+  }catch(x){$('whvc').textContent='';$('whve').textContent=msg(x)}
+  return;
+ }
+ $('whvc').textContent='';
+ if((r.groups||[]).length>1){whVouChooser(r.groups);return}
+ whPrintVoucher(r);
+}
 $('whlogo').onchange=()=>{store.set('fp_vlogo',$('whlogo').checked?'1':'0')};
 $('whpvgo').onclick=whVouLookup;
 $('whpv').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();whVouLookup()}};
