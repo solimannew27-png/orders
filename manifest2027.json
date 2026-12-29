@@ -1,0 +1,40 @@
+{
+  "id": "./2027.html",
+  "name": "فرست بلاست 2027",
+  "short_name": "فرست بلاست 2027",
+  "description": "برنامج الأوردرات والمخازن 2027 - فرست بلاست",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./2027.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0a223a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
