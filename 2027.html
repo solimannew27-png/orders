@@ -569,7 +569,7 @@ table.rpt button.s{margin:0}
 <div id="pf" hidden><section><h2>استعلام برقم الأوردر</h2>
 <small>اكتب رقم الأوردر (أو اسم العميل أو الكود). البحث بيحصل على الجهاز من آخر ٤٠٠ بند محفوظين، ولو الرقم مش موجود بيسأل الشيت.</small>
 <div class="bar" style="margin-top:10px"><input id="fq" placeholder="رقم الأوردر أو العميل أو الكود" autocomplete="off"><button id="fgo" type="button" class="g">بحث</button><button id="frf" type="button">تحديث الفهرس</button><span id="fmeta"></span></div>
-<div id="fout"><div class="empty">اكتب رقم الأوردر فوق.</div></div></section></div>
+<div id="fout"><div class="empty">اكتب رقم الأوردر فوق.</div></div><div style="margin-top:22px;padding-top:16px;border-top:1px solid #e2e8ee"><h2>منتجات العميل في المخزن</h2><small>اكتب اسم العميل: بيطلع كل صنف أخده من المخزن المختار، والكمية الموجودة من الصنف في المخزن دلوقتي، وآخر حركة عليه.</small><div class="bar" style="margin-top:10px"><input id="csq" placeholder="اسم العميل" autocomplete="off"><select id="csst" style="max-width:190px"></select><button id="csgo" type="button" class="g">بحث</button><span id="csmeta"></span></div><div id="csout"><div class="empty">اكتب اسم العميل فوق.</div></div></div></section></div>
 <div id="pcs" hidden><section><h2>كشف حساب عميل</h2>
 <small>بنود البيع والتحصيلات من شيت Data Analysis 2027، ورصيد أول المدة من شيت أرصدة العملاء. لو رصيد أول المدة مش مسجل، بيتكتب "غير مسجل" ومش بيتحسب صفر.</small>
 <div class="bar" style="margin-top:10px"><input id="csq" list="csl" placeholder="اسم العميل" autocomplete="off"><datalist id="csl"></datalist>
@@ -744,7 +744,7 @@ const backend={
  warehouseEdit:m=>call('warehouseEdit',{...m,store:whStore,branch:whBranch}),
  warehouseVoucher:o=>call('warehouseVoucher',{...o,store:whStore,branch:whBranch}),
  orderLines:on=>call('orderLines',{on}),
- customerStatement:o=>call('customerStatement',o),
+ customerStatement:o=>call('customerStatement',o),  custStore:c=>call('custStore',{customer:c,store:whStore,branch:whBranch}),
  csCustomers:()=>call('csCustomers'),
  async stockBalances(all,force,lean){const r=await call('stockBalances',{all:!!all,force:!!force,lean:!!lean,store:whStore,branch:whBranch});const rows=r.rows||[];
   return {items:lean?rows.map(a=>({code:a[0],desc:a[1],balance:a[2]})):rows.map(a=>({code:a[0],desc:a[1],opening:a[2],in:a[3],sret:a[4],pret:a[5],out:a[6],balance:a[7]})),meta:r.meta||{}}},
@@ -1929,6 +1929,7 @@ function whStoreUi(){
   else{box.hidden=false;box.innerHTML=box.dataset.orig;box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.b===whBranch))}
  });
  const chip=$('whchip');if(chip){chip.textContent=whKeyLabel(whBranch+'_'+whStore,true);chip.hidden=$('hu').hidden}
+ csFill();
 }
 function whStoreRefresh(){
  try{if(!$('pwh').hidden)loadWhProducts(true).then(()=>whRecent()).catch(e=>$('we').textContent=msg(e))}catch(e){}
@@ -1947,6 +1948,35 @@ function setWhBranch(b){if(b===whBranch)return;
  whBranch=b;try{store.set('fp_wh_branch',b)}catch(e){}
  whSwitch()}
 function whSwitchToKey(k){const p=String(k||'').split('_');if(!WH_BRANCHES.some(x=>x.k===p[0])||!WH_STORES.some(x=>x.k===p[1]))return;if(p[0]===whBranch&&p[1]===whStore)return;whBranch=p[0];whStore=p[1];try{store.set('fp_wh_branch',whBranch);store.set('fp_wh_store',whStore)}catch(e){} whSwitch()}
+// ---------- استعلام باسم العميل: منتجاته اللي في المخزن
+function csWarehouses(){const a=whAllowedList();
+ const all=[['main_products','الرئيسي · منتجات'],['main_materials','الرئيسي · خامات'],['branch_products','الفرعي · منتجات'],['branch_materials','الفرعي · خامات']];
+ return a.length?all.filter(x=>a.indexOf(x[0])>=0):all}
+function csFill(){const s=$('csst');if(!s)return;const cur=whKey();
+ s.innerHTML=csWarehouses().map(([k,l])=>`<option value="${k}"${k===cur?' selected':''}>${esc(l)}</option>`).join('')}
+async function csSearch(){
+ const q=$('csq').value.trim(),out=$('csout'),meta=$('csmeta');
+ if(!q){out.innerHTML='<div class="empty">اكتب اسم العميل فوق.</div>';meta.textContent='';return}
+ out.innerHTML='<div class="empty">جاري البحث...</div>';meta.textContent='';
+ try{
+  const r=await backend.custStore(q);
+  if(!r.items||!r.items.length){
+   out.innerHTML='<div class="empty">مفيش حركات باسم العميل ده في المخزن المختار.</div>';
+   meta.textContent=(r.names&&r.names.length)?('أسماء قريبة: '+r.names.join(' · ')):'';return}
+  const wh=(r.warehouse.branch==='main'?'الرئيسي':'الفرعي')+' · '+(r.warehouse.store==='products'?'منتجات':'خامات');
+  meta.textContent=(r.names.length>1?('الأسماء: '+r.names.join(' · ')+' — '):'')+r.count+' صنف';
+  out.innerHTML='<div class="wrap rtable"><table><thead><tr><th>الكود</th><th>البيان</th><th>الموجود بالمخزن</th><th>آخر حركة</th></tr></thead><tbody>'+
+   r.items.map(x=>`<tr><td data-l="الكود">${esc(x.code)}</td><td data-l="البيان">${esc(x.desc)}</td><td data-l="الموجود">${x.store===null?'—':nf(x.store)}</td><td data-l="آخر حركة">${esc(x.last||'—')}</td></tr>`).join('')+
+   '</tbody><tfoot><tr><th colspan="2">إجمالي الكميات ('+esc(wh)+')</th><th>'+nf(r.total)+'</th><th></th></tr></tfoot></table></div>'+
+   (r.more>0?'<div class="empty">فيه '+r.more+' صنف كمان مش ظاهرين.</div>':'');
+ }catch(e){out.innerHTML='';meta.textContent=msg(e)}
+}
+$('csgo').onclick=csSearch;
+$('csq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();csSearch()}});
+$('csst').onchange=e=>{const p=String(e.target.value||'').split('_');if(p.length!==2)return;
+ whBranch=p[0];whStore=p[1];try{LS.set('fp_wh_branch',whBranch);LS.set('fp_wh_store',whStore)}catch(x){}
+ whStoreUi();if($('csq').value.trim())csSearch()};
+csFill();
 document.querySelectorAll('.kindsw').forEach(box=>{box.onclick=e=>{const b=e.target.closest('button');if(!b)return;setWhStore(b.dataset.s)}});
 document.querySelectorAll('.brsw').forEach(box=>{box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)return whSwitchToKey(b.dataset.k);setWhBranch(b.dataset.b)}});
 whStoreUi();
