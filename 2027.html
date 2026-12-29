@@ -450,7 +450,7 @@ table.rpt button.s{margin:0}
  .sumh b{color:#0d2b45}
  .stat{background:#f2f8fb;border:1px solid #e1edf3;border-radius:10px}
  .stat b.g{color:var(--ok)}.stat b.r{color:var(--danger)}
- select.urole,select.ubr{width:auto;min-width:120px;font-size:13px;padding:6px 30px 6px 10px;margin:0}
+ select.urole,select.ubr,select.ubm,select.ubs{width:auto;min-width:104px;font-size:13px;padding:6px 30px 6px 10px;margin:0}
  .rf button{background:var(--ghbg);color:var(--ghtxt);border:1px solid var(--ghb);box-shadow:none;border-radius:999px;font-size:13px;padding:7px 16px}
  .rf button.on{background:linear-gradient(135deg,#0e7490,#0891b2);color:#fff;border-color:transparent;box-shadow:var(--btnhadow)}
  .brsw,.kindsw{background:#e8f1f6;padding:4px;border-radius:999px;width:fit-content;max-width:100%;gap:4px;border:1px solid #d4e2ec}
@@ -643,10 +643,10 @@ table.rpt button.s{margin:0}
 <label>اسم المستخدم (إنجليزي)<input name="username" required autocomplete="off"></label>
 <label>كلمة السر (6 حروف أو أكتر)<input name="password" type="password" required autocomplete="new-password"></label>
 <label>الدور<select name="access"><option value="sales">مبيعات (أوردرات + مخزون)</option><option value="store">مخازن (المخازن + المخزون)</option><option value="admin">أدمن (كله)</option></select></label>
-<label>المخزن المسموح (لأمين المخزن)<select name="branch"><option value="">الكل (أدمن)</option><option value="main">الرئيسي (منتجات + خامات)</option><option value="branch">الفرعي (منتجات + خامات)</option><option value="main_products">الرئيسي · منتجات فقط</option><option value="main_materials">الرئيسي · خامات فقط</option><option value="branch_products">الفرعي · منتجات فقط</option><option value="branch_materials">الفرعي · خامات فقط</option></select></label>
+<label>المخزن الرئيسي<select name="whMain"><option value="">بدون</option><option value="main_products">الرئيسي · منتجات</option><option value="main_materials">الرئيسي · خامات</option><option value="main">الرئيسي · منتجات وخامات</option></select></label> <label>المخزن الفرعي<select name="whSub"><option value="">بدون</option><option value="branch_products">الفرعي · منتجات</option><option value="branch_materials">الفرعي · خامات</option><option value="branch">الفرعي · منتجات وخامات</option></select></label>
 <label>حرف المبيعات (SALES)<select name="sales" id="salesSel"><option value="">بدون</option><option value="Y">Y - آية</option><option value="R">R - ريم</option><option value="S">S - سليمان</option><option value="N">N - ناجي</option><option value="A">A</option><option value="E">E</option><option value="__other">حرف تاني…</option></select></label><label id="salesOtherBox" hidden>الحرف (A-Z)<input name="salesOther" id="salesOther" maxlength="1" placeholder="A" style="text-transform:uppercase" autocomplete="off"></label></div>
 <div class="err" id="ue"></div><button>إضافة</button></form>
-<section><div class="wrap"><table><thead><tr><th>المستخدم</th><th>الصلاحية</th><th>الفرع المسموح</th><th>المبيعات</th><th>الحالة</th><th></th></tr></thead><tbody id="urows"></tbody></table></div></section></div>
+<section><div class="wrap"><table><thead><tr><th>المستخدم</th><th>الصلاحية</th><th>المخازن المسموحة</th><th>المبيعات</th><th>الحالة</th><th></th></tr></thead><tbody id="urows"></tbody></table></div></section></div>
 <div id="pe" hidden><section><h2>طلبات التعديل</h2><small>كل طلب بيوريك الخانة اللي المستخدم عايز يغيّرها: قبل ← بعد. الموافقة بتطبّق التعديل على الأوردر في الشيت، والرفض بيسيبه زي ما هو. والطلبات اللي اتعالجت بتفضل موجودة تحت في الموافق عليها والمرفوضة.</small>
 <div class="bar" style="margin-top:10px"><button id="ref" type="button" class="g">تحديث</button><span id="rec"></span></div>
 <div class="rf" id="rfl"><button type="button" data-f="pending" class="on">المفتوح <b>0</b></button><button type="button" data-f="approved">الموافق عليها <b>0</b></button><button type="button" data-f="rejected">المرفوضة <b>0</b></button><button type="button" data-f="all">الكل <b>0</b></button></div>
@@ -702,6 +702,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxYdA6UL2T0XyR3RXsKizq6
 const mem={};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){}delete mem[k]}};
 const K='fp_token';
+const LS=store;   // alias: اسم store بيتشال جوه enter() بمتغير بولياني
 let whBranch=store.get('fp_wh_branch')||'main';
 let whStore=store.get('fp_wh_store')||'products';
 const WH_BRANCHES=[{k:'main',l:'المخزن الرئيسي'},{k:'branch',l:'المخزن الفرعي'}];
@@ -717,7 +718,7 @@ async function call(action,data={}){
  return j}
 const backend={
  async me(){if(!store.get(K))return null;try{return await call('me')}catch(e){if(e.code==='network')throw e;return null}},
- async login(username,password){const j=await call('login',{username,password});store.set(K,j.token);return {username:j.username,role:j.role,access:j.access,warehouse:j.warehouse,stock:j.stock,scope:j.scope,branch:j.branch}},
+ async login(username,password){const j=await call('login',{username,password});store.set(K,j.token);return {username:j.username,role:j.role,access:j.access,warehouse:j.warehouse,stock:j.stock,scope:j.scope,branch:j.branch,wh_main:j.wh_main,wh_sub:j.wh_sub,allowed:j.allowed||[]}},
  async logout(){store.del(K)},
  changePassword:(old,nw)=>call('changePassword',{old,new:nw}),
  async products(){return (await call('products')).products.map(a=>({code:a[0],name:a[1]}))},
@@ -775,7 +776,7 @@ function idxRead(){try{const c=store.get(IDX_KEY);if(!c)return null;const o=JSON
 function idxCached(){if(idx)return idx;const o=idxRead();if(!o||!me||o.u!==me.username)return null;idx=o.rows;idxAt=o.t||0;idxMoney=!!o.money;idxMore=!!o.more;return idx}
 function cacheOwner(u){ // الكاش بتاع مين - لو الحساب اتغير على نفس الجهاز بيتشال كله
  try{const w=store.get('fp_who');if(w!==u){['fp_idx','fp_products'].concat(whCacheKeys()).forEach(k=>store.del(k));idx=null;idxAt=0;products=[];stItems=[];stAll=null;whProducts=[]}store.set('fp_who',u)}catch(e){}}
-function clearCaches(){try{['fp_idx','fp_products','fp_who','fp_wh_scope'].concat(whCacheKeys()).forEach(k=>store.del(k))}catch(e){}idx=null;idxAt=0;products=[];stItems=[];stAll=null;whProducts=[]}
+function clearCaches(){try{['fp_idx','fp_products','fp_who','fp_wh_scope','fp_wh_allowed'].concat(whCacheKeys()).forEach(k=>store.del(k))}catch(e){}idx=null;idxAt=0;products=[];stItems=[];stAll=null;whProducts=[]}
 async function loadIndex(force){
  if(!force){const c=idxCached();if(c&&(Date.now()-idxAt)<IDX_TTL)return c}
  const r=await backend.ordersIndex({limit:400});
@@ -811,7 +812,8 @@ function openSec(t,m){const b=document.querySelector('.tabs button[data-t="'+t+'
   scrollTo(0,0);history.pushState({sec:t},'')}
 const accessOf=u=>u.access||(u.role==='admin'?'admin':(u.warehouse===true?'store':'sales'));
 async function enter(u){me=u;cacheOwner(u.username);const acc=accessOf(u),adm=acc==='admin',store=acc==='store',sales=acc==='sales';
- const sc=adm?'':String(u.scope||'');try{store.set('fp_wh_scope',sc)}catch(e){}
+ const sc=adm?'':String(u.scope||'');try{LS.set('fp_wh_scope',sc)}catch(e){}
+ try{LS.set('fp_wh_allowed',JSON.stringify(adm?[]:(u.allowed||[])))}catch(e){}
  const p=sc.split('_');
  if(WH_BRANCHES[p[0]]&&whBranch!==p[0]){whBranch=p[0];try{store.set('fp_wh_branch',p[0])}catch(e){}}
  if(WH_STORES[p[1]]&&whStore!==p[1]){whStore=p[1];try{store.set('fp_wh_store',p[1])}catch(e){}}
@@ -902,12 +904,13 @@ $('cf').onsubmit=async e=>{e.preventDefault();const q=$('cq').value.trim();$('ce
 const SALES_NAMES={Y:'آية',R:'ريم',S:'سليمان',N:'ناجي'};
 const salesLabel=v=>{v=String(v||'').toUpperCase();return v?(SALES_NAMES[v]?v+' - '+SALES_NAMES[v]:v):''};
 $('salesSel').onchange=()=>{$('salesOtherBox').hidden=$('salesSel').value!=='__other';if(!$('salesOtherBox').hidden)$('salesOther').focus()};
-const SCOPE_OPTS=[['','الكل'],['main','الرئيسي'],['branch','الفرعي'],['main_products','الرئيسي · منتجات'],['main_materials','الرئيسي · خامات'],['branch_products','الفرعي · منتجات'],['branch_materials','الفرعي · خامات']];
+const MAIN_OPTS=[['','بدون'],['main_products','الرئيسي · منتجات'],['main_materials','الرئيسي · خامات'],['main','الرئيسي · منتجات وخامات']];
+const SUB_OPTS=[['','بدون'],['branch_products','الفرعي · منتجات'],['branch_materials','الفرعي · خامات'],['branch','الفرعي · منتجات وخامات']];
 function renderUsers(){const ACCESS_AR={admin:'أدمن',sales:'مبيعات',store:'مخازن'};
 $('urows').innerHTML=users.sort((a,b)=>a.username.localeCompare(b.username)).map(u=>{const acc=accessOf(u);
- return `<tr><td>${esc(u.username)}</td><td><select class="urole" data-u="${esc(u.username)}"${u.username===me.username?' disabled':''}>${['admin','sales','store'].map(k=>`<option value="${k}"${k===acc?' selected':''}>${ACCESS_AR[k]}</option>`).join('')}</select></td><td><select class="ubr" data-u="${esc(u.username)}"${acc==='admin'?' disabled':''}>${SCOPE_OPTS.map(([k,l])=>`<option value="${k}"${(u.scope||'')===k?' selected':''}>${l}</option>`).join('')}</select></td><td>${esc(salesLabel(u.sales)||'—')}</td><td>${u.disabled?'متعطّل':'شغّال'}</td><td><button class="s" data-sl="${esc(u.username)}">الحرف</button>${u.username===me.username?'':` <button class="s" data-tg="${esc(u.username)}">${u.disabled?'تفعيل':'تعطيل'}</button> <button class="s" data-rp="${esc(u.username)}">كلمة سر جديدة</button> <button class="s" data-du="${esc(u.username)}">حذف</button>`}</td></tr>`}).join('')}
-$('urows').onchange=async e=>{const sel=e.target.closest('select.urole,select.ubr');if(!sel)return;
- try{await backend.updateUser(sel.dataset.u,sel.classList.contains('ubr')?{branch:sel.value}:{access:sel.value});loadUsers()}catch(x){alert(msg(x));loadUsers()}};
+ return `<tr><td>${esc(u.username)}</td><td><select class="urole" data-u="${esc(u.username)}"${u.username===me.username?' disabled':''}>${['admin','sales','store'].map(k=>`<option value="${k}"${k===acc?' selected':''}>${ACCESS_AR[k]}</option>`).join('')}</select></td><td><div style="display:flex;flex-direction:column;gap:4px"><select class="ubm" title="المخزن الرئيسي" data-u="${esc(u.username)}"${acc==='admin'?' disabled':''}>${MAIN_OPTS.map(([k,l])=>`<option value="${k}"${(u.wh_main||'')===k?' selected':''}>${l}</option>`).join('')}</select><select class="ubs" title="المخزن الفرعي" data-u="${esc(u.username)}"${acc==='admin'?' disabled':''}>${SUB_OPTS.map(([k,l])=>`<option value="${k}"${(u.wh_sub||'')===k?' selected':''}>${l}</option>`).join('')}</select></div></td><td>${esc(salesLabel(u.sales)||'—')}</td><td>${u.disabled?'متعطّل':'شغّال'}</td><td><button class="s" data-sl="${esc(u.username)}">الحرف</button>${u.username===me.username?'':` <button class="s" data-tg="${esc(u.username)}">${u.disabled?'تفعيل':'تعطيل'}</button> <button class="s" data-rp="${esc(u.username)}">كلمة سر جديدة</button> <button class="s" data-du="${esc(u.username)}">حذف</button>`}</td></tr>`}).join('')}
+$('urows').onchange=async e=>{const sel=e.target.closest('select.urole,select.ubm,select.ubs');if(!sel)return;
+ try{const k=sel.classList.contains('ubm')?{whMain:sel.value}:(sel.classList.contains('ubs')?{whSub:sel.value}:{access:sel.value});await backend.updateUser(sel.dataset.u,k);loadUsers()}catch(x){alert(msg(x));loadUsers()}};
 $('uf').onsubmit=async e=>{e.preventDefault();$('ue').textContent='';const b=Object.fromEntries(new FormData(e.target));b.username=b.username.trim().toLowerCase();
  if(!/^[a-z0-9._-]{3,30}$/.test(b.username)||b.password.length<6){$('ue').textContent='الاسم إنجليزي (3 حروف أو أكتر) وكلمة السر 6 حروف أو أكتر';return}
  if(b.sales==='__other'){const l=String(b.salesOther||'').trim().toUpperCase();if(!/^[A-Z]$/.test(l)){$('ue').textContent='اكتب حرف واحد من A-Z';return}b.sales=l}
@@ -1915,16 +1918,19 @@ async function loadSessions(){try{const r=await backend.countSessions();const s=
   s.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.user)}</td><td>${fmt(x.items)}</td><td>${fmt(x.diff)}</td></tr>`).join('')+'</tbody></table></div>'}catch(e){}}
 
 // ---------- اختيار المخزن: رئيسي / فرعي × منتجات / خامات ----------
+function whAllowedList(){try{const a=JSON.parse(store.get('fp_wh_allowed')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function whKeyLabel(k,short){const p=String(k||'').split('_');let a=(WH_BRANCHES.filter(x=>x.k===p[0])[0]||{}).l||'',b=(WH_STORES.filter(x=>x.k===p[1])[0]||{}).l||'';if(short){a=a.replace('المخزن ','');b=b.replace('مخزن ','')}return a+' · '+b}
 function whStoreUi(){
- const scope=store.get('fp_wh_scope')||'', sp=scope.split('_');
- const allowBr=WH_BRANCHES[sp[0]]?sp[0]:'', allowSt=WH_STORES[sp[1]]?sp[1]:(WH_STORES[sp[0]]?sp[0]:'');
- if(allowBr&&whBranch!==allowBr){whBranch=allowBr;try{store.set('fp_wh_branch',allowBr)}catch(e){}}
- if(allowSt&&whStore!==allowSt){whStore=allowSt;try{store.set('fp_wh_store',allowSt)}catch(e){}}
- document.querySelectorAll('.kindsw button').forEach(b=>{b.hidden=!!allowSt&&b.dataset.s!==allowSt;b.classList.toggle('on',b.dataset.s===whStore)});
- document.querySelectorAll('.brsw button').forEach(b=>{b.hidden=!!allowBr&&b.dataset.b!==allowBr;b.classList.toggle('on',b.dataset.b===whBranch)});
- const chip=$('whchip');if(chip){
-  chip.textContent=(WH_BRANCHES.filter(x=>x.k===whBranch)[0]||{}).l.replace('المخزن ','')+' · '+(WH_STORES.filter(x=>x.k===whStore)[0]||{}).l.replace('مخزن ','');
-  chip.hidden=$('hu').hidden}}
+ const allow=whAllowedList(), flat=allow.length>0&&allow.length<=2;
+ if(flat&&allow.indexOf(whBranch+'_'+whStore)<0){const p=String(allow[0]).split('_');whBranch=p[0];whStore=p[1];try{store.set('fp_wh_branch',whBranch);store.set('fp_wh_store',whStore)}catch(e){}}
+ document.querySelectorAll('.kindsw').forEach(box=>{box.hidden=flat;if(!flat)box.querySelectorAll('button').forEach(b=>{b.hidden=false;b.classList.toggle('on',b.dataset.s===whStore)})});
+ document.querySelectorAll('.brsw').forEach(box=>{
+  if(!box.dataset.orig)box.dataset.orig=box.innerHTML;
+  if(flat){box.hidden=false;box.innerHTML=allow.map(k=>`<button type="button" data-k="${k}" class="${k===whBranch+'_'+whStore?'on':''}">${esc(whKeyLabel(k,true))}</button>`).join('')}
+  else{box.hidden=false;box.innerHTML=box.dataset.orig;box.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.b===whBranch))}
+ });
+ const chip=$('whchip');if(chip){chip.textContent=whKeyLabel(whBranch+'_'+whStore,true);chip.hidden=$('hu').hidden}
+}
 function whStoreRefresh(){
  try{if(!$('pwh').hidden)loadWhProducts(true).then(()=>whRecent()).catch(e=>$('we').textContent=msg(e))}catch(e){}
  try{if(!$('pst').hidden)openStock(true)}catch(e){}
@@ -1941,8 +1947,9 @@ function setWhStore(k){if(k===whStore)return;
 function setWhBranch(b){if(b===whBranch)return;
  whBranch=b;try{store.set('fp_wh_branch',b)}catch(e){}
  whSwitch()}
+function whSwitchToKey(k){const p=String(k||'').split('_');if(!WH_BRANCHES[p[0]]||!WH_STORES[p[1]])return;if(p[0]===whBranch&&p[1]===whStore)return;whBranch=p[0];whStore=p[1];try{store.set('fp_wh_branch',whBranch);store.set('fp_wh_store',whStore)}catch(e){} whSwitch()}
 document.querySelectorAll('.kindsw').forEach(box=>{box.onclick=e=>{const b=e.target.closest('button');if(!b)return;setWhStore(b.dataset.s)}});
-document.querySelectorAll('.brsw').forEach(box=>{box.onclick=e=>{const b=e.target.closest('button');if(!b)return;setWhBranch(b.dataset.b)}});
+document.querySelectorAll('.brsw').forEach(box=>{box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)return whSwitchToKey(b.dataset.k);setWhBranch(b.dataset.b)}});
 whStoreUi();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
