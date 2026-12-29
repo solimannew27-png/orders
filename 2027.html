@@ -815,8 +815,8 @@ async function enter(u){me=u;cacheOwner(u.username);const acc=accessOf(u),adm=ac
  const sc=adm?'':String(u.scope||'');try{LS.set('fp_wh_scope',sc)}catch(e){}
  try{LS.set('fp_wh_allowed',JSON.stringify(adm?[]:(u.allowed||[])))}catch(e){}
  const p=sc.split('_');
- if(WH_BRANCHES[p[0]]&&whBranch!==p[0]){whBranch=p[0];try{store.set('fp_wh_branch',p[0])}catch(e){}}
- if(WH_STORES[p[1]]&&whStore!==p[1]){whStore=p[1];try{store.set('fp_wh_store',p[1])}catch(e){}}
+ if(WH_BRANCHES.some(x=>x.k===p[0])&&whBranch!==p[0]){whBranch=p[0];try{store.set('fp_wh_branch',p[0])}catch(e){}}
+ if(WH_STORES.some(x=>x.k===p[1])&&whStore!==p[1]){whStore=p[1];try{store.set('fp_wh_store',p[1])}catch(e){}}
  whStoreUi();
  $('who').textContent=u.username;$('tu').hidden=!adm;$('te').hidden=!adm;$('tt').hidden=!adm;$('tk').hidden=!adm;$('adm').hidden=!adm;
  $('ordsec').hidden=store;                       // المخازن: مفيش أي قسم أوردرات ولا مبالغ
@@ -1947,7 +1947,7 @@ function setWhStore(k){if(k===whStore)return;
 function setWhBranch(b){if(b===whBranch)return;
  whBranch=b;try{store.set('fp_wh_branch',b)}catch(e){}
  whSwitch()}
-function whSwitchToKey(k){const p=String(k||'').split('_');if(!WH_BRANCHES[p[0]]||!WH_STORES[p[1]])return;if(p[0]===whBranch&&p[1]===whStore)return;whBranch=p[0];whStore=p[1];try{store.set('fp_wh_branch',whBranch);store.set('fp_wh_store',whStore)}catch(e){} whSwitch()}
+function whSwitchToKey(k){const p=String(k||'').split('_');if(!WH_BRANCHES.some(x=>x.k===p[0])||!WH_STORES.some(x=>x.k===p[1]))return;if(p[0]===whBranch&&p[1]===whStore)return;whBranch=p[0];whStore=p[1];try{store.set('fp_wh_branch',whBranch);store.set('fp_wh_store',whStore)}catch(e){} whSwitch()}
 document.querySelectorAll('.kindsw').forEach(box=>{box.onclick=e=>{const b=e.target.closest('button');if(!b)return;setWhStore(b.dataset.s)}});
 document.querySelectorAll('.brsw').forEach(box=>{box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)return whSwitchToKey(b.dataset.k);setWhBranch(b.dataset.b)}});
 whStoreUi();
