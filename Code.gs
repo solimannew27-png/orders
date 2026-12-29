@@ -8,16 +8,38 @@ const TOKEN_HOURS = 12;
 const EXTRA_COLS = {len: 'طول الشاليمو', noz: 'لون النوزل', cap: 'لون الاوفر كاب'};
 const REQUESTS_TAB = 'App_Requests';   // edit requests from users (created automatically)
 const REQ_HEADS = ['O.N', 'requested_by', 'date', 'changes', 'summary', 'status', 'admin_note', 'resolved_by', 'resolved_at'];
-const BALANCES_ID = '10lrGRQyopgRK76DHmpq48r7Y1s6bnjcf4rJrWu-CS04';  // the separate spreadsheet "Customer Balances 2026"
+const BALANCES_ID = '1hNasv4UwSP0WsLJMnVwWXPu_VTBXYW3kK8uvOICuc9U';  // "Customer Balances 2027"
 const BALANCES_TAB = 'ارصده عملاء';   // its tab (falls back to the first tab if the name changes)
 const isSalesLetter_ = v => /^[A-Z]$/.test(String(v === null || v === undefined ? '' : v).trim().toUpperCase());
-// Target sheet: the shared company 'Orders 2026' (firstplasteg).
-const ORDERS_SHEET_ID = '1cxHUTYL27CplDwOtwDTEMb73FVCdYHq-QSRljgrTAwg';
+// Target sheet: the shared company 'Orders 2027' (firstplasteg).
+const ORDERS_SHEET_ID = '1Lt9kkYgF6sczU2RxXaVMsBIHc6QvddIN3sneUj2s43g';
 const SS = SpreadsheetApp.openById(ORDERS_SHEET_ID);
 const P = PropertiesService.getScriptProperties();
+// ---------- سياق المخزن: رئيسي/فرعي × منتجات/خامات ----------
+// كل طلب يحدّد المخزن اللي بيشتغل عليه؛ الافتراضي رئيسي/منتجات للتوافق مع الإصدارات الأقدم
+let WH_CTX = {branch: 'main', store: 'products'};
+const WH_BRANCHES = {main: 1, branch: 1};
+const WH_STORES = {products: 1, materials: 1};
+const WH_PROP_ = (branch, store) => 'STORE_' + branch.toUpperCase() + '_' + store.toUpperCase();
+function whCtxKey_() { return WH_CTX.branch + '_' + WH_CTX.store; }
+function whSetCtx_(b, me) {
+  const br = String((b && b.branch) || 'main').trim().toLowerCase();
+  const st = String((b && b.store) || 'products').trim().toLowerCase();
+  let branch = WH_BRANCHES[br] ? br : 'main';
+  let store = WH_STORES[st] ? st : 'products';
+  const scope = me && me.scope ? String(me.scope).trim().toLowerCase() : '';
+  // أمين المخزن مقفول على مخزنه بس، حتى لو بعت الطلب بصلاحية تانية
+  if (scope && me.role !== 'admin') {
+    const p = scope.split('_');
+    if (WH_BRANCHES[p[0]] && !WH_STORES[p[1]]) branch = p[0];
+    else if (WH_BRANCHES[p[0]] && WH_STORES[p[1]]) { branch = p[0]; store = p[1]; }
+    else if (WH_STORES[p[0]]) store = p[0];
+  }
+  WH_CTX = {branch: branch, store: store};
+}
 
 function setup() { // run once from the editor, then read View > Logs
-  const heads = {App_Users: ['username', 'role', 'salt', 'hash', 'created', 'sales', 'disabled', 'warehouse', 'stock', 'access'],
+  const heads = {App_Users: ['username', 'role', 'salt', 'hash', 'created', 'sales', 'disabled', 'warehouse', 'stock', 'access', 'branch'],
                  App_Log: ['time', 'user', 'action', 'O.N', 'row', 'customer', 'code', 'qty', 'price', 'cash']};
   for (const n in heads) {
     const s = SS.getSheetByName(n) || SS.insertSheet(n);
@@ -49,7 +71,7 @@ function doGet() {
 // القراءة مش محتاجة قفل. القفل بيسلسل كل الطلبات ورا بعض، فشاشة الأرصدة كانت بتستنى أي حركة بتتكتب
 const READ_ONLY_ACTIONS = {me: 1, products: 1, orders: 1, ordersIndex: 1, orderFind: 1, orderLines: 1, customerStatement: 1, csCustomers: 1,
   customers: 1, customerProducts: 1, stockBalances: 1, stockCard: 1, countSessions: 1,
-  warehouseRecent: 1, warehouseProducts: 1, users: 1, editRequests: 1, report: 1, balances: 1};
+  warehouseRecent: 1, warehouseProducts: 1, users: 1, editRequests: 1, report: 1, balances: 1, codesAdmin: 1, reportFull: 1, driveScan: 1};
 function api(bodyStr) {
   let b; try { b = JSON.parse(bodyStr); } catch (x) { return JSON.stringify({error: 'bad request'}); }
   if (READ_ONLY_ACTIONS[b.action]) {
@@ -74,13 +96,16 @@ function doPost(e) {
 }
 
 function handle_(b) {
+  whSetCtx_(b, null);
   if (b.action === 'login') return login_(b);
   const me = auth_(b.token), admin = me.role === 'admin';
+  whSetCtx_(b, me);
   switch (b.action) {
-    case 'me': return {username: me.username, role: me.role, access: me.access, warehouse: me.warehouse, stock: me.stock};
+    case 'me': return {username: me.username, role: me.role, access: me.access, warehouse: me.warehouse, stock: me.stock, scope: me.scope, branch: me.branch};
     case 'warehouseProducts': whNeed_(me); return {products: warehouseProducts_().products.map(p => [p.code, p.desc])};
     case 'warehouseMove': whNeed_(me); return warehouseMove_(b, me);
     case 'warehouseRecent': whNeed_(me); return warehouseRecent_(b);
+    case 'warehouseVoucher': whNeed_(me); return warehouseVoucher_(b);
     case 'warehouseEdit': whNeedAdmin_(me); return warehouseEdit_(b, me);
     case 'orderLines': whNeed_(me); return orderLines_(b);
     case 'orderFind': return orderFind_(b, me);
@@ -103,11 +128,16 @@ function handle_(b) {
     case 'report': salesNeed_(me); need_(admin); return report_(b);
     case 'balances': salesNeed_(me); need_(admin); return balances_();
     case 'changePassword': return changePassword_(b, me);
-    case 'users': need_(admin); ensureUserCols_(); return {users: values_('App_Users').map(r => ({username: r[0], role: r[1], created: r[4], sales: r[5], disabled: whTruthy_(r[6]), warehouse: whTruthy_(r[7]), stock: whTruthy_(r[8]), access: accessOf_(r)}))};
+    case 'users': need_(admin); ensureUserCols_(); return {users: values_('App_Users').map(r => ({username: r[0], role: r[1], created: r[4], sales: r[5], disabled: whTruthy_(r[6]), warehouse: whTruthy_(r[7]), stock: whTruthy_(r[8]), access: accessOf_(r), scope: scopeOf_(r), branch: scopeOf_(r).split('_')[0]}))};
     case 'addUser': need_(admin); return addUser_(b, me);
     case 'updateUser': need_(admin); return updateUser_(b, me);
     case 'resetPassword': need_(admin); return setPassword_(String(b.username), b.password, me);
     case 'deleteUser': need_(admin); return deleteUser_(String(b.username), me);
+    case 'reportFull': salesNeed_(me); need_(admin); return reportFull_(b, me);
+    case 'codesAdmin': return codesAdmin_(b, me);
+    case 'addCode': return addCode_(b, me);
+    case 'storeConfig': return storeConfig_(b, me);
+    case 'driveScan': return driveScan_(b, me);
   }
   throw new Error('unknown action');
 }
@@ -153,10 +183,10 @@ function addUserRow_(username, role, pw, sales, wh, wh2) {
 function ensureUserCols_() {
   const s = SS.getSheetByName('App_Users'); if (!s) return;
   const head = s.getRange(1, 1, 1, Math.max(1, s.getLastColumn())).getValues()[0].map(x => String(x).trim());
-  if (head[7] === 'warehouse' && head[8] === 'stock' && head[9] === 'access') return;
-  while (head.length < 10) head.push('');
-  head[7] = 'warehouse'; head[8] = 'stock'; head[9] = 'access';
-  s.getRange(1, 1, 1, 10).setValues([head.slice(0, 10)]).setFontWeight('bold');
+  if (head[7] === 'warehouse' && head[8] === 'stock' && head[9] === 'access' && head[10] === 'branch') return;
+  while (head.length < 11) head.push('');
+  head[7] = 'warehouse'; head[8] = 'stock'; head[9] = 'access'; head[10] = 'branch';
+  s.getRange(1, 1, 1, 11).setValues([head.slice(0, 11)]).setFontWeight('bold');
 }
 // one clear role per user: admin | sales | store (older accounts keep working through their old flags)
 function accessOf_(u) {
@@ -167,6 +197,14 @@ function accessOf_(u) {
   if (whTruthy_(u[7])) return 'store';
   return 'sales';
 }
+// المخزن المسموح للمستخدم: main | branch | main_products | main_materials | branch_products | branch_materials | '' (الكل)
+function scopeOf_(u) {
+  const v = String(u && u[10] !== null && u[10] !== undefined ? u[10] : '').trim().toLowerCase();
+  if (WH_BRANCHES[v] || WH_STORES[v]) return v;
+  const p = v.split('_');
+  if (WH_BRANCHES[p[0]] && WH_STORES[p[1]]) return p[0] + '_' + p[1];
+  return '';
+}
 function salesNeed_(me) { if (me && me.access === 'store') throw new Error('الشاشة دي للأوردرات والمبيعات بس'); }
 function addUser_(b, me) {
   const n = String(b.username || '').trim().toLowerCase(), sales = String(b.sales || '').toUpperCase();
@@ -175,7 +213,15 @@ function addUser_(b, me) {
   const acc = String(b.access || '').trim().toLowerCase();
   const role = acc === 'admin' || b.role === 'admin' ? 'admin' : 'user';
   addUserRow_(n, role, String(b.password), sales, acc === 'store' || b.warehouse === true, acc === 'sales' || acc === 'store' || b.stock === true);
-  if (acc === 'sales' || acc === 'store' || acc === 'admin') SS.getSheetByName('App_Users').getRange(userRowIndex_(n), 10).setValue(acc);
+  const row = userRowIndex_(n);
+  if (acc === 'sales' || acc === 'store' || acc === 'admin') SS.getSheetByName('App_Users').getRange(row, 10).setValue(acc);
+  if (role !== 'admin') {
+    const sc = String(b.branch || b.scope || '').trim().toLowerCase();
+    const p = sc.split('_');
+    if (sc && !(WH_BRANCHES[sc] || WH_STORES[sc] || (WH_BRANCHES[p[0]] && WH_STORES[p[1]])))
+      throw new Error('المخزن المسموح غير صالح');
+    if (sc) SS.getSheetByName('App_Users').getRange(row, 11).setValue(sc);
+  }
   log_(me.username, 'user_added ' + n); return {ok: 1};
 }
 function userRowIndex_(username) { const i = values_('App_Users').findIndex(r => r[0] === username); if (i < 0) throw new Error('not found'); return i + 2; }
@@ -196,6 +242,15 @@ function updateUser_(b, me) {
     s.getRange(row, 2).setValue(acc === 'admin' ? 'admin' : 'user');
     s.getRange(row, 8).setValue(acc === 'store');            // old flag kept in step
     s.getRange(row, 9).setValue(acc === 'store' || acc === 'sales');
+    if (acc === 'admin') s.getRange(row, 11).setValue('');
+  }
+  if (b.branch !== undefined || b.scope !== undefined) {
+    const sc = String(b.scope !== undefined ? b.scope : b.branch || '').trim().toLowerCase();
+    const p = sc.split('_');
+    if (sc && !(WH_BRANCHES[sc] || WH_STORES[sc] || (WH_BRANCHES[p[0]] && WH_STORES[p[1]])))
+      throw new Error('المخزن المسموح غير صالح');
+    ensureUserCols_();
+    s.getRange(row, 11).setValue(sc);
   }
   log_(me.username, 'user_updated ' + b.username); return {ok: 1};
 }
@@ -229,7 +284,7 @@ function login_(b) {
   P.deleteProperty(key);
   const payload = Utilities.base64EncodeWebSafe(JSON.stringify({u: u[0], exp: Date.now() + TOKEN_HOURS * 3600000}));
   log_(u[0], 'login');
-  return {token: payload + '.' + hmac_(payload, P.getProperty('SECRET')), username: u[0], role: u[1], access: accessOf_(u), warehouse: whTruthy_(u[7]), stock: whTruthy_(u[8])};
+  return {token: payload + '.' + hmac_(payload, P.getProperty('SECRET')), username: u[0], role: u[1], access: accessOf_(u), warehouse: whTruthy_(u[7]), stock: whTruthy_(u[8]), scope: scopeOf_(u), branch: scopeOf_(u).split('_')[0]};
 }
 function auth_(token) {
   const parts = String(token || '').split('.');
@@ -237,7 +292,7 @@ function auth_(token) {
   const d = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString());
   const u = findUser_(d.u);
   if (!u || d.exp < Date.now() || u[6] === true || u[6] === 'TRUE') throw new Error('login required');
-  return {username: u[0], role: u[1], sales: u[5], access: accessOf_(u), warehouse: whTruthy_(u[7]), stock: whTruthy_(u[8])};
+  return {username: u[0], role: u[1], sales: u[5], access: accessOf_(u), warehouse: whTruthy_(u[7]), stock: whTruthy_(u[8]), scope: scopeOf_(u), branch: scopeOf_(u).split('_')[0]};
 }
 
 // ---------- products (read only, from the products tab)
@@ -250,7 +305,7 @@ function products_() {
     const c = String(v[i][0]).trim(), nm = String(v[i][1]).trim().replace(/\s+/g, ' '), k = c.toUpperCase();
     if (c && nm && !seen[k]) { seen[k] = 1; out.push({code: c, name: nm}); }
   }
-  return out;
+  return mergeStore_(out);
 }
 
 // ---------- orders sheet layout (columns found by header name, so inserted columns do not break it)
@@ -712,7 +767,7 @@ function balances_() {
 // ---------- warehouse (Products Store 2026): صرف / إضافة / مرتجع
 // Writes ONE movement row into the right tab, matching every column by HEADER TEXT and never
 // touching a cell that holds a formula (descriptions, balances, counts and IMPORTRANGE columns).
-const STORE_ID_DEFAULT = '17XLD6iATw9FBzNzpeTP4GD3_RP6fi_9-Zdb77ml2t00'; // "Products Store 2026"
+const STORE_ID_DEFAULT = '1xmBgmvoCFTsrE_Xjd3-HgbdFS2rSGNV_bWABHma5IQk'; // "Products Store 2027"
 const STORE_CODES_TAB = 'الاكواد';
 const WH_TYPES = {
   issue:   {tab: 'المنصرف',        qty: ['المنصرف', 'الكمية'], party: ['العميل']},
@@ -736,22 +791,123 @@ function whNorm_(v) {
     .replace(/[.\s\u00A0]+/g, '').toUpperCase();
 }
 function whNeed_(me) { if (!(me.access === 'admin' || me.access === 'store')) throw new Error('الصفحة دي للمخازن والأدمن بس'); }
+// معرّفات الشيتات الأربعة (تُملأ بعد فحص Drive؛ Script Properties تقدر تظبطها)
+const STORE_IDS = {
+  main_products:   '1xmBgmvoCFTsrE_Xjd3-HgbdFS2rSGNV_bWABHma5IQk', // Products Store 2027
+  main_materials:  '1EGnQR1FeiI-j-_8-yAaIB4S5zOtzF6iTXgdbFw3KBug', // Materials Store 2027
+  branch_products: '1oFvm5mgSxpTh0w4tKeFhNOyUiHotCX5WDMaAJkF1awg', // Sub Products Store 2027
+  branch_materials:'1W_TTQLRwWhOGSSdGzKDXc5erPDGDqxXLy0vzeODYVCQ'  // Sub Materials Store 2027
+};
+function whStoreId_() {
+  const ctx = WH_CTX, prop = WH_PROP_(ctx.branch, ctx.store);
+  const configured = String(P.getProperty(prop) || '').trim() || String(STORE_IDS[whCtxKey_()] || '').trim();
+  if (configured) return configured;
+  if (ctx.branch === 'main' && ctx.store === 'products') return String(P.getProperty('STORE_ID') || '').trim() || STORE_ID_DEFAULT;
+  throw new Error('معرّف شيت ' + (ctx.branch === 'main' ? 'الرئيسي' : 'الفرعي') + ' / ' +
+    (ctx.store === 'products' ? 'المنتجات' : 'الخامات') + ' لسه متسجلش في Script Properties (' + prop + ')');
+}
 function whBook_() {
-  const id = String(P.getProperty('STORE_ID') || '').trim() || STORE_ID_DEFAULT;
+  const id = whStoreId_();
   let book = null;
   try { book = SpreadsheetApp.openById(id); } catch (e) { book = null; }
-  if (book) {
-    // a stored id from an older setup must still be the real store: it has to carry the balance and issue tabs
-    const names = book.getSheets().map(sh => whNorm_(sh.getName()));
-    const ok = names.indexOf(whNorm_(STOCK_TAB)) >= 0 && names.indexOf(whNorm_(WH_TYPES.issue.tab)) >= 0;
-    if (ok) return book;
-    Logger.log('STORE_ID property points at a book without ' + STOCK_TAB + ' / ' + WH_TYPES.issue.tab + '; using ' + STORE_ID_DEFAULT);
-  }
-  return SpreadsheetApp.openById(STORE_ID_DEFAULT);
+  if (!book) throw new Error('مش قادر أفتح شيت المخزن (' + id + ') — تأكد من الرابط والصلاحية');
+  // a stored id from an older setup must still be the real store: it has to carry the balance and issue tabs
+  const names = book.getSheets().map(sh => whNorm_(sh.getName()));
+  const ok = names.indexOf(whNorm_(STOCK_TAB)) >= 0 && names.indexOf(whNorm_(WH_TYPES.issue.tab)) >= 0;
+  if (ok) return book;
+  throw new Error('الشيت المربوط بالمخزن ده مفيهوش تاب ' + STOCK_TAB + ' أو ' + WH_TYPES.issue.tab + ' (' + book.getName() + ')');
 }
+// إعداد معرّفات الشيتات الأربعة من التطبيق (أدمن بس) أو من محرر Apps Script
+const STORE_KEYS_ = ['STORE_MAIN_PRODUCTS', 'STORE_MAIN_MATERIALS', 'STORE_BRANCH_PRODUCTS', 'STORE_BRANCH_MATERIALS'];
+function storeConfig_(b, me) {
+  whNeedAdmin_(me);
+  const ids = b && b.ids && typeof b.ids === 'object' ? b.ids : null;
+  if (ids) {
+    STORE_KEYS_.forEach(k => {
+      if (ids[k] !== undefined) {
+        const v = String(ids[k] || '').trim();
+        if (v) P.setProperty(k, v); else P.deleteProperty(k);
+      }
+    });
+    if (ids.STORE_ID !== undefined) {
+      const v = String(ids.STORE_ID || '').trim();
+      if (v) P.setProperty('STORE_ID', v); else P.deleteProperty('STORE_ID');
+    }
+  }
+  const out = {configured: {}, names: {}};
+  STORE_KEYS_.forEach(k => {
+    const ctxKey = k === 'STORE_MAIN_PRODUCTS' ? 'main_products' : k === 'STORE_MAIN_MATERIALS' ? 'main_materials' : k === 'STORE_BRANCH_PRODUCTS' ? 'branch_products' : 'branch_materials';
+    const id = String(P.getProperty(k) || '').trim() || String(STORE_IDS[ctxKey] || '').trim() || (k === 'STORE_MAIN_PRODUCTS' ? String(P.getProperty('STORE_ID') || '').trim() || STORE_ID_DEFAULT : '');
+    out.configured[k] = id;
+    if (id) { try { out.names[k] = SpreadsheetApp.openById(id).getName(); } catch (e) { out.names[k] = 'N/A: ' + e.message; } }
+  });
+  return out;
+}
+// مسح Drive: بيرجع كل شيتات Google، ولو بعت id بيفحص تاباته وأول صفوفه (أدمن بس)
+function driveScan_(b, me) {
+  whNeedAdmin_(me);
+  const lim = Math.min(200, Math.max(1, Number(b.limit) || 100));
+  const files = [], seen = {};
+  const it = DriveApp.getFilesByType(MimeType.GOOGLE_SHEETS);
+  while (it.hasNext() && files.length < lim) {
+    const f = it.next(), id = f.getId();
+    if (seen[id]) continue;
+    seen[id] = 1;
+    files.push({id: id, name: f.getName(), updated: f.getLastUpdated() ? Utilities.formatDate(f.getLastUpdated(), SS.getSpreadsheetTimeZone(), 'yyyy-MM-dd HH:mm') : ''});
+  }
+  let sheet = null;
+  const id = String((b && b.id) || '').trim();
+  if (id) {
+    const ss = SpreadsheetApp.openById(id), tabs = [];
+    const all = ss.getSheets();
+    for (let i = 0; i < Math.min(25, all.length); i++) {
+      const sh = all[i], lastRow = sh.getLastRow(), lastCol = sh.getLastColumn();
+      const n = Math.min(5, lastRow), c = Math.min(12, lastCol);
+      const values = n > 0 && c > 0 ? sh.getRange(1, 1, n, c).getValues() : [];
+      tabs.push({name: sh.getName(), rows: lastRow, cols: lastCol, head: values.map(r => r.map(v => String(v === null || v === undefined ? '' : v).trim().slice(0, 60)))});
+    }
+    sheet = {id: id, name: ss.getName(), url: ss.getUrl(), totalTabs: all.length, tabs: tabs};
+  }
+  return {files: files, sheet: sheet};
+}
+// شغّل الدالة دي مرة واحدة من محرر Apps Script (Run) عشان تسرد كل الشيتات وتاباتها في View > Logs
+function scanDrive() {
+  const out = [];
+  const it = DriveApp.getFilesByType(MimeType.GOOGLE_SHEETS);
+  while (it.hasNext()) {
+    const f = it.next();
+    let tabs = '';
+    try { tabs = SpreadsheetApp.openById(f.getId()).getSheets().map(sh => sh.getName()).join(' | '); } catch (e) { tabs = 'ERR ' + e.message; }
+    out.push(f.getId() + ' :: ' + f.getName() + ' :: ' + tabs);
+    Logger.log(out[out.length - 1]);
+  }
+  Logger.log('scanDrive: ' + out.length + ' spreadsheets');
+  return out.length;
+}
+// فحص سريع للربط: شغّلها من محرر Apps Script (Run) عشان تتأكد إن الأربع شيتات والأعمدة مظبوطة
+function verify2027() {
+  ['main_products', 'main_materials', 'branch_products', 'branch_materials'].forEach(k => {
+    const id = STORE_IDS[k] || String(P.getProperty('STORE_' + k.toUpperCase()) || '').trim();
+    try {
+      const ss = SpreadsheetApp.openById(id);
+      const tabs = ss.getSheets().map(sh => sh.getName() + '(' + sh.getLastRow() + ')').join(' | ');
+      Logger.log(k + ' -> ' + ss.getName() + ' [' + id + '] :: ' + tabs);
+      ['issue', 'receipt', 'ret', 'pret'].forEach(t => {
+        try { const L = whLayout_(ss, t); Logger.log('   ' + t + ' => ' + L.s.getName() + ' hdrRow=' + L.h + ' cols=' + JSON.stringify(L.cols)); }
+        catch (e) { Logger.log('   ' + t + ' => ERR ' + e.message); }
+      });
+    } catch (e) { Logger.log(k + ' => ERR ' + e.message); }
+  });
+  try { Logger.log('Orders 2027 header: ' + SS.getSheetByName('Sheet1').getRange(1, 1, 1, 20).getValues()[0].join(' | ')); } catch (e) { Logger.log('Orders ERR ' + e.message); }
+  try { const bs = SpreadsheetApp.openById(BALANCES_ID); Logger.log('Balances: ' + bs.getName() + ' :: ' + bs.getSheets().map(s => s.getName() + '(' + s.getLastRow() + ')').join(' | ')); } catch (e) { Logger.log('Balances ERR ' + e.message); }
+  return 1;
+}
+// شيتات الخامات بتسمّي تاب مرتجع المبيعات «إرتجع للمخزن» بدل «ارتجع المبيعات»
+const WH_TAB_ALIAS = {'ارتجع المبيعات': ['إرتجع للمخزن', 'ارتجع للمخزن']};
 function whTab_(ss, name) {
-  const want = whNorm_(name), all = ss.getSheets();
-  for (let i = 0; i < all.length; i++) if (whNorm_(all[i].getName()) === want) return all[i];
+  const cands = [name].concat(WH_TAB_ALIAS[name] || []).map(whNorm_), all = ss.getSheets();
+  for (let i = 0; i < cands.length; i++)
+    for (let j = 0; j < all.length; j++) if (whNorm_(all[j].getName()) === cands[i]) return all[j];
   throw new Error('التاب مش موجود في شيت المخازن: ' + name);
 }
 // find the header row and the column of every field, by header text only (never by position)
@@ -905,8 +1061,19 @@ function warehouseRecent_(b) {
   }
   return {type: type, tab: L.tab, items: items};
 }
-// Run this ONCE from the editor (select authStore > Run) to approve access to Products Store 2026, then deploy a new version.
-function authStore() { Logger.log(whProducts_().length + ' codes read from ' + STORE_ID_DEFAULT); }
+// Run this ONCE from the editor (select authStore > Run) to approve access to all configured store books, then deploy a new version.
+function authStore() {
+  STORE_KEYS_.forEach(k => {
+    const ctxKey = k === 'STORE_MAIN_PRODUCTS' ? 'main_products' : k === 'STORE_MAIN_MATERIALS' ? 'main_materials' : k === 'STORE_BRANCH_PRODUCTS' ? 'branch_products' : 'branch_materials';
+    const id = String(P.getProperty(k) || '').trim() || String(STORE_IDS[ctxKey] || '').trim() || (k === 'STORE_MAIN_PRODUCTS' ? String(P.getProperty('STORE_ID') || '').trim() || STORE_ID_DEFAULT : '');
+    if (!id) { Logger.log(k + ': not configured'); return; }
+    try {
+      const ss = SpreadsheetApp.openById(id);
+      const n = ss.getSheetByName(STORE_CODES_TAB) ? ss.getSheetByName(STORE_CODES_TAB).getLastRow() : -1;
+      Logger.log(k + ' -> ' + ss.getName() + ' (' + id + '), ' + STORE_CODES_TAB + ' rows=' + n);
+    } catch (e) { Logger.log(k + ' -> ERROR ' + e.message); }
+  });
+}
 
 // admin: fix a recorded movement in place. Same rule as the write path - every cell is checked for a
 // formula first, and only the customer / item code cells of a movement with no order number may be replaced.
@@ -1403,7 +1570,7 @@ function stockMap_() {
   return {L: S.L, map: map, rows: C.rows, src: S.alive ? 'sheet' : 'moves', codes: codes, movesOk: movesOk, movesErr: movesErr};
 }
 const STOCK_CACHE_SEC = 1800;   // 30 minutes; cleared the moment a movement is written or edited, and the تحديث button forces a recount
-const STOCK_FP_KEY = 'st3_fp';
+const stockFpKey_ = () => 'st3_fp_' + whCtxKey_();
 // the answer is kept in slices: one cache value is capped at ~100KB, and "كل الأصناف" is bigger than that
 function stockChunkKeys_(prefix, n) { const k = []; for (let i = 1; i <= n; i++) k.push(prefix + '_' + i); return k; }
 function stockCachePut_(cache, prefix, str) {
@@ -1420,30 +1587,34 @@ function stockCacheGet_(cache, prefix) {
 }
 function stockCacheClear_() {
   try {
-    const c = CacheService.getScriptCache(), del = [STOCK_FP_KEY];
-    ['st3_moved', 'st3_all', 'st3_lean', 'st3_lean_all'].forEach(p => {
-      const n = Number(c.get(p + '_n') || 0) || 0;
-      if (n) del.push.apply(del, stockChunkKeys_(p, n));
-      del.push(p + '_n');
-    });
-    c.removeAll(del);
+    const c = CacheService.getScriptCache(), del = [];
+    ['main', 'branch'].forEach(br => ['products', 'materials'].forEach(st => {
+      del.push('st3_fp_' + br + '_' + st);
+      ['st3_moved', 'st3_all', 'st3_lean', 'st3_lean_all'].forEach(p => {
+        const prefix = 'st3_' + br + '_' + st + '_' + p;
+        const n = Number(c.get(prefix + '_n') || 0) || 0;
+        if (n) del.push.apply(del, stockChunkKeys_(prefix, n));
+        del.push(prefix + '_n');
+      });
+    }));
+    for (let i = 0; i < del.length; i += 100) c.removeAll(del.slice(i, i + 100));
   } catch (e) {}
 }
 // cheap fingerprint: the last row of every tab the balances are built from. One cell-free call per tab.
 function stockFp_(ss) {
   const tabs = [WH_TYPES.issue.tab, WH_TYPES.receipt.tab, WH_TYPES.ret.tab, WH_TYPES.pret.tab, STORE_CODES_TAB, STOCK_TAB], out = [];
-  tabs.forEach(t => { let n = -1; try { const s = ss.getSheetByName(t); n = s ? s.getLastRow() : -2; } catch (e) { n = -3; } out.push(n); });
+  tabs.forEach(t => { let n = -1; try { n = whTab_(ss, t).getLastRow(); } catch (e) { n = -2; } out.push(n); });
   return out.join(',');
 }
 function stockMoved_(x) { return !!(x.mv || x.opening || x.in || x.out || x.sret || x.pret || x.balance); }
 function stockBalances_(b) {
   const all = !!(b && b.all === true), force = !!(b && b.force === true), lean = !!(b && b.lean === true);
-  const prefix = lean ? (all ? 'st3_lean_all' : 'st3_lean') : (all ? 'st3_all' : 'st3_moved');
+  const prefix = 'st3_' + whCtxKey_() + '_' + (lean ? (all ? 'st3_lean_all' : 'st3_lean') : (all ? 'st3_all' : 'st3_moved'));
   let cache = null; try { cache = CacheService.getScriptCache(); } catch (e) {}
   const ss = whBook_(), fp = stockFp_(ss);
   if (cache && !force) {                       // نفس الشيت بالظبط: مفيش أي قراءة غير آخر صف لكل تاب
     try {
-      if (cache.get(STOCK_FP_KEY) === fp) {
+      if (cache.get(stockFpKey_()) === fp) {
         const s = stockCacheGet_(cache, prefix);
         if (s) { const o = JSON.parse(s); if (!o.meta || !o.meta.degraded) { o.meta.cached = true; return o; } }
       }
@@ -1463,7 +1634,7 @@ function stockBalances_(b) {
   const degraded = !(r.codes > 0 && r.movesOk);
   const res = {rows: items.map(x => lean ? [x.code, x.desc, x.balance] : [x.code, x.desc, x.opening, x.in, x.sret, x.pret, x.out, x.balance]),
     meta: {tab: r.L ? r.L.s.getName() : STORE_CODES_TAB, header_row: r.L ? r.L.h : 0, rows: r.rows || 0, total: total, moved: movedCount, src: r.src || '', codes: r.codes || 0, moves_ok: !!r.movesOk, cached: false, degraded: degraded}};
-  if (!degraded) { try { if (cache) { stockCachePut_(cache, prefix, JSON.stringify(res)); cache.put(STOCK_FP_KEY, fp, STOCK_CACHE_SEC); } } catch (e) {} }
+  if (!degraded) { try { if (cache) { stockCachePut_(cache, prefix, JSON.stringify(res)); cache.put(stockFpKey_(), fp, STOCK_CACHE_SEC); } } catch (e) {} }
   return res;
 }
 // every movement of one item, oldest first, with the balance after each movement
@@ -1471,8 +1642,8 @@ function stockBalances_(b) {
 function stockRowCached_(code) {
   try {
     const c = CacheService.getScriptCache();
-    if (c.get(STOCK_FP_KEY) === stockFp_(whBook_())) {
-      const s = stockCacheGet_(c, 'st3_all');
+    if (c.get(stockFpKey_()) === stockFp_(whBook_())) {
+      const s = stockCacheGet_(c, 'st3_' + whCtxKey_() + '_st3_all');
       if (s) {
         const o = JSON.parse(s), r = (o.rows || []).find(x => String(x[0]).toUpperCase() === code);
         if (r) return {code: r[0], desc: r[1], opening: r[2], in: r[3], sret: r[4], pret: r[5], out: r[6], balance: r[7]};
@@ -1511,7 +1682,7 @@ function stockCard_(b) {
 
 // ---------- stock count (جرد): admin only, saved in the orders workbook ----------
 const COUNTS_TAB = 'App_Counts';
-const COUNT_HEADS = ['session', 'date', 'user', 'code', 'desc', 'book', 'actual', 'diff'];
+const COUNT_HEADS = ['session', 'date', 'user', 'code', 'desc', 'book', 'actual', 'diff', 'branch', 'store'];
 function countsTab_() {
   let s = SS.getSheetByName(COUNTS_TAB);
   if (!s) s = SS.insertSheet(COUNTS_TAB);
@@ -1524,13 +1695,13 @@ function countSave_(b, me) {
   if (!list.length) throw new Error('مفيش أصناف في الجرد');
   const m = stockMap_().map, tz = SS.getSpreadsheetTimeZone();
   const now = new Date(), stamp = Utilities.formatDate(now, tz, 'yyyy-MM-dd HH:mm');
-  const session = stamp + ' · ' + me.username, rows = [];
+  const session = whCtxKey_() + ' · ' + stamp + ' · ' + me.username, rows = [];
   list.forEach(it => {
     const code = whText_(it.code, 60).toUpperCase(); if (!code) return;
     const act = whNum_(it.actual); if (act === null || act < 0) return;
     const row = m[code];
     const book = row ? row.balance : 0;
-    rows.push([session, stamp, me.username, row ? row.code : code, row ? row.desc : '', book, act, Math.round((act - book) * 100) / 100]);
+    rows.push([session, stamp, me.username, row ? row.code : code, row ? row.desc : '', book, act, Math.round((act - book) * 100) / 100, WH_CTX.branch, WH_CTX.store]);
   });
   if (!rows.length) throw new Error('مفيش كميات فعلية اتكتبت');
   const s = countsTab_(), start = s.getLastRow() + 1;
@@ -1544,6 +1715,8 @@ function countSessions_() {
   if (n < 1) return {sessions: []};
   const v = s.getRange(2, 1, n, COUNT_HEADS.length).getValues(), by = {};
   v.forEach(r => {
+    const br = String(r[8] || 'main'), st = String(r[9] || 'products');
+    if (br !== WH_CTX.branch || st !== WH_CTX.store) return;   // كل جرد يخص مخزنه بس
     const k = String(r[0] || ''); if (!k) return;
     if (!by[k]) by[k] = {session: k, date: String(r[1] || ''), user: String(r[2] || ''), items: 0, diff: 0};
     by[k].items++; by[k].diff += Math.abs(Number(r[7]) || 0);
@@ -1556,3 +1729,290 @@ function countSessions_() {
 // Run this ONCE from the editor (select authBalances > Run) to approve access to the other spreadsheet, then redeploy a new version.
 function authBalances() { Logger.log(balances_().customers.length + ' customers read'); }
 
+// ---------- أكواد (Products Store 2026)
+const STORE_ID = '17XLD6iATw9FBzNzpeTP4GD3_RP6fi_9-Zdb77ml2t00';  // Products Store 2026
+const STORE_TAB = 'الاكواد';   // the master codes tab
+const STORE_HEAD = 2;          // header row
+const STORE_FIRST = 3;         // first data row
+
+function codesDay_(v, tz) {
+  if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+  const s = String(v === null || v === undefined ? '' : v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return '';
+}
+
+function storeSheet_() {
+  const s = whBook_().getSheetByName(STORE_TAB);
+  if (!s) throw new Error('تاب ' + STORE_TAB + ' مش موجود في شيت المخزن المختار');
+  return s;
+}
+
+function str_(v) { return v === null || v === undefined ? '' : String(v).trim(); }
+
+function storeRows_() {
+  const s = storeSheet_(), last = s.getLastRow();
+  if (last < STORE_FIRST) return [];
+  const v = s.getRange(STORE_FIRST, 1, last - STORE_FIRST + 1, 6).getValues();
+  const out = [];
+  for (let i = 0; i < v.length; i++) {
+    const code = str_(v[i][0]);
+    if (!code) continue;
+    out.push({
+      row: i + STORE_FIRST,
+      code: code,
+      name: str_(v[i][1]).replace(/\s+/g, ' '),
+      cls: str_(v[i][3]),
+      perBag: v[i][4] === '' || v[i][4] === null || v[i][4] === undefined ? '' : v[i][4],
+      perPallet: v[i][5] === '' || v[i][5] === null || v[i][5] === undefined ? '' : v[i][5]
+    });
+  }
+  return out;
+}
+
+function storeCodes_() {
+  try {
+    return storeRows_()
+      .filter(p => p.code && p.name)
+      .map(p => ({code: p.code, name: p.name}));
+  } catch (e) {
+    Logger.log('storeCodes_: ' + e.message);
+    return [];
+  }
+}
+
+function mergeStore_(list) {
+  const out = (list || []).slice(), seen = {};
+  for (const p of out) seen[str_(p.code).toUpperCase()] = 1;
+  for (const p of storeCodes_()) {
+    const k = str_(p.code).toUpperCase();
+    if (!k || seen[k]) continue;
+    seen[k] = 1;
+    out.push(p);
+  }
+  return out;
+}
+
+function codesAdmin_(b, me) {
+  need_(me && me.role === 'admin');
+  const rows = storeRows_();
+  const use = {};
+  try {
+    const L = layout_(), n = L.s.getLastRow() - L.h;
+    if (n > 0) {
+      const tz = SS.getSpreadsheetTimeZone();
+      const o = L.s.getRange(L.h + 1, 1, n, L.maxCol).getValues();
+      for (let i = 0; i < n; i++) {
+        const r = o[i];
+        if (blank_(r[L.c.code - 1])) continue;
+        const k = str_(r[L.c.code - 1]).toUpperCase();
+        if (!k) continue;
+        if (!use[k]) use[k] = {orders: 0, qty: 0, last: ''};
+        use[k].orders++;
+        use[k].qty += Number(r[L.c.qty - 1]) || 0;
+        const d = codesDay_(r[L.c.date - 1], tz);
+        if (d && d > use[k].last) use[k].last = d;
+      }
+    }
+  } catch (e) { Logger.log('codesAdmin usage: ' + e.message); }
+
+  const seen = {}, out = [];
+  for (const p of rows) {
+    const k = p.code.toUpperCase();
+    if (seen[k]) continue;                                  // نفس قاعدة products_: أول صف بيفوز
+    seen[k] = 1;
+    const u = use[k] || {orders: 0, qty: 0, last: ''};
+    out.push({row: p.row, code: p.code, name: p.name, cls: p.cls, perBag: p.perBag, perPallet: p.perPallet,
+              orders: u.orders, qty: u.qty, last: u.last, src: 'store'});
+  }
+  let s2 = 0;
+  try {
+    for (const p of products_()) {
+      const k = str_(p.code).toUpperCase();
+      if (!k || seen[k]) continue;
+      seen[k] = 1; s2++;
+      const u = use[k] || {orders: 0, qty: 0, last: ''};
+      out.push({row: 0, code: p.code, name: p.name, cls: '', perBag: '', perPallet: '',
+                orders: u.orders, qty: u.qty, last: u.last, src: 's2'});
+    }
+  } catch (e) { Logger.log('codesAdmin sheet2: ' + e.message); }
+
+  return {sheet: whBook_().getName(), tab: STORE_TAB, s2Only: s2, codes: out};
+}
+
+function addCode_(b, me) {
+  need_(me && me.role === 'admin');
+  const s = storeSheet_();
+  const code = str_(b && b.code).replace(/\s+/g, '');
+  const name = str_(b && b.name).replace(/\s+/g, ' ').slice(0, 200);
+  if (!code) throw new Error('اكتب الكود');
+  if (!name) throw new Error('اكتب اسم الصنف');
+  if (code.length > 40) throw new Error('الكود طويل أوي');
+  if (/^[=+\-@]/.test(code) || /^[=+\-@]/.test(name)) throw new Error('الكود أو الاسم مينفعش يبدأ بـ = أو + أو - أو @');
+  if (!/^[A-Za-z0-9][A-Za-z0-9\-.\/_]*$/.test(code)) throw new Error('الكود بحروف إنجليزي وأرقام وشرطات بس، من غير مسافات');
+  const k = code.toUpperCase();
+
+  const rows = storeRows_();
+  for (const p of rows) {
+    if (p.code.toUpperCase() === k) {
+      throw new Error('الكود موجود بالفعل: ' + p.code + ' — ' + p.name + ' (صف ' + p.row + ')');
+    }
+  }
+  try {
+    for (const p of products_()) {
+      if (str_(p.code).toUpperCase() === k) {
+        throw new Error('الكود موجود بالفعل في Sheet2: ' + p.code + ' — ' + p.name + ' · ضيفه في الماستر الأول');
+      }
+    }
+  } catch (e) { if (/^الكود موجود/.test(e.message)) throw e; Logger.log('addCode products_: ' + e.message); }
+
+  const last = s.getLastRow();
+  const row = Math.max(last + 1, STORE_FIRST);
+  try {
+    s.getRange(row, 1).setNumberFormat('@');                // الكود يتخزن نص مهما كان شكله
+    s.getRange(row, 1).setValue(code);
+    s.getRange(row, 2).setValue(name);
+    const cls = str_(b.cls).slice(0, 40);
+    if (cls) s.getRange(row, 4).setValue(cls);
+    const pb = (b.perBag === undefined || b.perBag === null || str_(b.perBag) === '') ? null : Number(b.perBag);
+    const pp = (b.perPallet === undefined || b.perPallet === null || str_(b.perPallet) === '') ? null : Number(b.perPallet);
+    if (pb !== null && isFinite(pb) && pb >= 0) s.getRange(row, 5).setValue(pb);
+    if (pp !== null && isFinite(pp) && pp >= 0) s.getRange(row, 6).setValue(pp);
+    SpreadsheetApp.flush();
+  } catch (e) {
+    try { s.getRange(row, 1, 1, 6).clearContent(); SpreadsheetApp.flush(); } catch (x) {}
+    throw new Error('مقدرتش أضيف الكود في Products Store 2026: ' + (e.message || e) + ' — مفيش حاجة اتسجلت');
+  }
+
+  const chk = s.getRange(row, 1, 1, 2).getValues()[0];
+  if (str_(chk[0]).toUpperCase() !== k) {
+    try { s.getRange(row, 1, 1, 6).clearContent(); SpreadsheetApp.flush(); } catch (x) {}
+    throw new Error('الكود مش مقروء بعد الحفظ — اتمسح، جرّب تاني');
+  }
+
+  try { log_(me.username, 'code_added', {row: row, code: code}); } catch (e) {}
+  return {ok: 1, row: row, code: code, name: name, sheet: whBook_().getName(), tab: STORE_TAB};
+}
+
+// ---------- تقرير الفترة الكامل
+function sheetDay_(v, tz) {
+  if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+  const s = String(v === null || v === undefined ? '' : v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);   // يوم/شهر/سنة زي الشيت
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  const dt = new Date(s);
+  return isNaN(dt.getTime()) ? '' : Utilities.formatDate(dt, tz, 'yyyy-MM-dd');
+}
+function isoDay_(v) {
+  const m = String(v === null || v === undefined ? '' : v).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[0] : '';
+}
+function reportFull_(b, me) {
+  salesNeed_(me);
+  need_(me && me.role === 'admin');
+  const L = layout_(), c = L.c, s = L.s, tz = SS.getSpreadsheetTimeZone();
+  const n = s.getLastRow() - L.h;
+  const from = isoDay_(b && b.from), to = isoDay_(b && b.to);
+  const out = {from: from, to: to, orders: 0, qty: 0, value: 0,
+    cash: {orders: 0, qty: 0, value: 0}, credit: {orders: 0, qty: 0, value: 0},
+    users: [], sales: [], customers: [], items: []};
+  if (n < 1) return out;
+  const key = 'rep_full_' + from + '_' + to;
+  try { const hit = CacheService.getScriptCache().get(key); if (hit) return JSON.parse(hit); } catch (e) {}
+  const v = s.getRange(L.h + 1, 1, n, L.maxCol).getValues();
+  const by = {};
+  try { values_('App_Log').forEach(r => { if (r[2] === 'order_added' && r[3] !== '') by[String(r[3])] = r[1]; }); } catch (e) {}
+  const users = {}, sales = {}, custs = {}, codes = {};
+  const r2 = x => Math.round(x * 100) / 100;
+  const bump = (o, q, val) => { o.orders++; o.qty += q; o.value += val; };
+  const skipped = {noDate: 0};
+  for (let i = 0; i < n; i++) {
+    const r = v[i];
+    if (blank_(r[c.code - 1])) continue;
+    const d = sheetDay_(r[c.date - 1], tz);
+    if (!d) { skipped.noDate++; continue; }               // سطر من غير تاريخ صالح ميدخلش في تقرير فترة
+    if (from && d < from) continue;
+    if (to && d > to) continue;
+    const q = Number(r[c.qty - 1]) || 0, p = Number(r[c.price - 1]) || 0;
+    const tot = r2(q * p), isCash = r[c.cash - 1] === true;
+    out.orders++; out.qty += q; out.value += tot;
+    bump(isCash ? out.cash : out.credit, q, tot);
+    const on = String(r[c.on - 1]);
+    const u = by[on] || '(غير معروف)';
+    if (!users[u]) users[u] = {user: u, orders: 0, qty: 0, value: 0};
+    bump(users[u], q, tot);
+    const cname = custName_(r[c.cust - 1]) || '(بدون اسم)';
+    const ck = csNorm_(cname) || cname;
+    if (!custs[ck]) custs[ck] = {name: cname, orders: 0, qty: 0, value: 0};
+    bump(custs[ck], q, tot);
+    const ccode = String(r[c.code - 1] === null || r[c.code - 1] === undefined ? '' : r[c.code - 1]).trim();
+    const cd = ccode.toUpperCase();                       // الكود بحروف كبيرة عشان fa2001-s705 و FA2001-S705 يتجمعوا
+    if (!codes[cd]) codes[cd] = {code: ccode, desc: '', orders: 0, qty: 0, value: 0};
+    const it = codes[cd];
+    bump(it, q, tot);
+    const dsc = String(r[c.item - 1] === null || r[c.item - 1] === undefined ? '' : r[c.item - 1]).trim();
+    if (dsc) it.desc = dsc;
+    const sl = String(r[c.sales - 1] === null || r[c.sales - 1] === undefined ? '' : r[c.sales - 1]).trim().toUpperCase() || '(بدون)';
+    if (!sales[sl]) sales[sl] = {letter: sl, name: SALES_NAMES[sl] || '', orders: 0, qty: 0, value: 0};
+    bump(sales[sl], q, tot);
+  }
+  const list = (o, k) => Object.keys(o).map(x => o[x]).map(x => { x.value = r2(x.value); return x; })
+    .sort((a, b) => b.value - a.value || b.orders - a.orders || String(a[k]).localeCompare(String(b[k])));
+  out.value = r2(out.value); out.cash.value = r2(out.cash.value); out.credit.value = r2(out.credit.value);
+  out.users = list(users, 'user');
+  out.sales = list(sales, 'letter');
+  out.customers = list(custs, 'name');
+  out.items = list(codes, 'code');
+  out.skipped = skipped;
+  try { const str = JSON.stringify(out); if (str.length < 95000) CacheService.getScriptCache().put(key, str, 300); } catch (e) {}
+  return out;
+}
+
+
+// ===== إذن المخزن للطباعة (مدمج من Voucher.gs) =====
+// إذن المخزن للطباعة: كل سطور إذن واحد. رقم الإذن بيتكرر في الشيت على تواريخ وعملاء مختلفين،
+// فالإذن الواحد = رقم الإذن + التاريخ + الجهة. لو الكلاينت بعت التاريخ والجهة بيطابق عليهم،
+// ولو بعت الرقم لوحده بيرجّع كل الإذون اللي بالرقم ده في groups عشان الكلاينت يختار.
+function warehouseVoucher_(b) {
+  const type = String(b.type || '').trim().toLowerCase();
+  if (!WH_TYPES[type]) throw new Error('نوع الحركة مش معروف');
+  const permit = String(b.permit === null || b.permit === undefined ? '' : b.permit).trim();
+  if (!permit) throw new Error('رقم الإذن مطلوب');
+  const ss = whBook_(), L = whLayout_(ss, type), tz = ss.getSpreadsheetTimeZone();
+  const last = whLastDataRow_(L), all = [];
+  if (last > L.h) {
+    const n = last - L.h, grid = L.s.getRange(L.h + 1, 1, n, L.maxCol).getValues();
+    for (let i = 0; i < grid.length; i++) {
+      const r = grid[i], g = k => L.cols[k] ? r[L.cols[k] - 1] : '';
+      const p = String(g('permit') === null || g('permit') === undefined ? '' : g('permit')).trim();
+      if (p !== permit) continue;
+      const code = String(g('code') === null || g('code') === undefined ? '' : g('code')).trim();
+      const qty = whNum_(g('qty'));
+      if (!code && !(qty > 0)) continue;                       // سطر فاضي أو بقايا معادلات
+      all.push({row: L.h + 1 + i, date: whDay_(g('date'), tz),
+        party: String(g('party') === null || g('party') === undefined ? '' : g('party')).trim(),
+        code: code, desc: String(g('desc') === null || g('desc') === undefined ? '' : g('desc')).trim(),
+        qty: qty, on: String(g('on') === null || g('on') === undefined ? '' : g('on')).trim()});
+    }
+  }
+  if (!all.length) throw new Error('مفيش حركة برقم الإذن ده في ' + L.tab);
+  const wantDate = b.date ? whDay_(b.date, tz) : '';
+  const wantParty = String(b.party === null || b.party === undefined ? '' : b.party).trim();
+  // من غير تاريخ ولا جهة مبناخدش كل السطور: الإذن هو مجموعة واحدة بس (الأحدث افتراضيًا)
+  let lines = (wantDate || wantParty) ? all.filter(x => (!wantDate || x.date === wantDate) && (!wantParty || x.party === wantParty)) : [];
+  // اختيار افتراضي: أحدث إذن بالرقم ده، لو مفيش تطابق بالتاريخ والجهة
+  const byKey = {}, keys = [];
+  all.forEach(x => { const k = x.date + '|' + x.party; if (!byKey[k]) { byKey[k] = []; keys.push(k); } byKey[k].push(x); });
+  const groups = keys.map(k => ({date: byKey[k][0].date, party: byKey[k][0].party, count: byKey[k].length}))
+    .sort((a, c) => a.date < c.date ? 1 : a.date > c.date ? -1 : 0);
+  if (!lines.length) lines = byKey[groups[0].date + '|' + groups[0].party];
+  const total = lines.reduce((a, x) => a + (Number(x.qty) || 0), 0);
+  return {type: type, tab: L.tab, permit: permit, date: lines[0].date, party: lines[0].party,
+    on: lines[0].on || '', total: total, groups: groups,
+    lines: lines.map((x, i) => ({n: i + 1, row: x.row, code: x.code, desc: x.desc, qty: x.qty, on: x.on}))};
+}
